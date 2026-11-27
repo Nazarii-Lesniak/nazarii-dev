@@ -126,5 +126,7 @@ describe('BuildsTicker & HeroSection', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Tailwind' }));
     expect(screen.getByText('Tailwind CSS')).toBeTruthy();
+    expect(screen.getByRole('group', { name: enMessages.hero.logoSelectorAria })).toBeTruthy();
+    expect(screen.getByText(enMessages.hero.canvasCycleHint)).toBeTruthy();
   });
 });

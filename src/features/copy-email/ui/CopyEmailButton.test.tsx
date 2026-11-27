@@ -82,4 +82,54 @@ describe('CopyEmailButton', () => {
     });
     expect(status.textContent).toBe('');
   });
+
+  it('ignores stale async copy resolutions and resets only after the latest click timer', async () => {
+    let rejectFirst!: (reason?: unknown) => void;
+    const writeText = vi
+      .fn()
+      .mockImplementationOnce(
+        () =>
+          new Promise<void>((_resolve, reject) => {
+            rejectFirst = reject;
+          }),
+      )
+      .mockResolvedValueOnce(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    });
+
+    renderCopyButton();
+    const button = screen.getByRole('button', { name: enMessages.contact.copyEmail });
+    const status = screen.getByRole('status');
+
+    fireEvent.click(button);
+    await act(async () => {
+      fireEvent.click(button);
+    });
+    expect(status.textContent).toBe(enMessages.contact.emailCopied);
+
+    await act(async () => {
+      rejectFirst(new Error('Stale failure'));
+    });
+    expect(status.textContent).toBe(enMessages.contact.emailCopied);
+
+    act(() => {
+      vi.advanceTimersByTime(1500);
+    });
+    expect(status.textContent).toBe(enMessages.contact.emailCopied);
+
+    await act(async () => {
+      fireEvent.click(button);
+    });
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(status.textContent).toBe(enMessages.contact.emailCopied);
+
+    act(() => {
+      vi.advanceTimersByTime(1200);
+    });
+    expect(status.textContent).toBe('');
+  });
 });

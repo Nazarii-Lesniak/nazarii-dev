@@ -75,6 +75,7 @@ describe('ParticleLogoCanvas & LogoSelectorBar', () => {
         <LogoSelectorBar activeId="react" onSelect={onSelect} />
       </NextIntlClientProvider>,
     );
+    expect(screen.getByRole('group', { name: enMessages.hero.logoSelectorAria })).toBeTruthy();
     expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual([
       'TS',
       'React',
@@ -93,7 +94,12 @@ describe('ParticleLogoCanvas & LogoSelectorBar', () => {
     const { container } = renderCanvas('nodejs', onCycle);
     expect(container.querySelector('canvas')).toBeNull();
     expect(container.querySelectorAll('svg path').length).toBeGreaterThan(0);
-    fireEvent.click(screen.getByRole('button', { name: /Node\.js/i }));
+    expect(screen.getByText(enMessages.hero.canvasCycleHint)).toBeTruthy();
+    const btn = screen.getByRole('button', {
+      name: `Node.js — ${enMessages.hero.canvasLabel}. ${enMessages.hero.canvasCycleHint}`,
+    });
+    fireEvent.pointerCancel(btn);
+    fireEvent.click(btn);
     expect(onCycle).toHaveBeenCalledTimes(1);
   });
 

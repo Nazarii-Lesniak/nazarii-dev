@@ -42,6 +42,7 @@ export function ParticleLogoCanvas({ activeId, onCycle, isPaused }: ParticleLogo
         onClick={onCycle}
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
+        onPointerCancel={handlePointerLeave}
         aria-label={`${activeLogo.label} — ${t('canvasLabel')}. ${t('canvasCycleHint')}`}
         className="relative block h-72 w-full cursor-pointer overflow-hidden rounded-none p-0 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:h-80 lg:h-96"
       >

@@ -48,6 +48,6 @@ describe('LocaleSwitcher', () => {
     expect(replaceMock).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole('button', { name: enMessages.localeSwitcher.en }));
-    expect(replaceMock).toHaveBeenCalledWith('/projects/chatter', { locale: 'en' });
+    expect(replaceMock).toHaveBeenCalledWith('/projects/chatter', { locale: 'en', scroll: false });
   });
 });

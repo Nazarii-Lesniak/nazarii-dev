@@ -45,7 +45,7 @@ export function MobileNavDrawer({ id, open, onClose, triggerRef, items }: Mobile
   });
 
   return (
-    <dialog ref={dialogRef} id={id} aria-label={t('menuOpen')} className={DIALOG_CLASS}>
+    <dialog ref={dialogRef} id={id} aria-label={t('mobileNavAria')} className={DIALOG_CLASS}>
       <div
         ref={sheetRef}
         className="flex h-full w-full max-w-xs flex-col rounded-none border-l border-hairline bg-surface p-6"
@@ -67,7 +67,7 @@ export function MobileNavDrawer({ id, open, onClose, triggerRef, items }: Mobile
           </Button>
         </div>
 
-        <nav aria-label={t('menuOpen')} className="mt-6 flex flex-1 flex-col gap-1">
+        <nav aria-label={t('mobileNavAria')} className="mt-6 flex flex-1 flex-col gap-1">
           {items.map((item) => (
             <Link key={item.href} href={item.href} onClick={onClose} className={DRAWER_LINK_CLASS}>
               {item.label}

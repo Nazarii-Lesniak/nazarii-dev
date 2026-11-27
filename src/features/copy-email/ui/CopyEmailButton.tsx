@@ -21,6 +21,7 @@ export function CopyEmailButton({ email = PROFILE.email }: CopyEmailButtonProps)
   const [status, setStatus] = useState<CopyStatus>('idle');
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const mountedRef = useRef(true);
+  const requestIdRef = useRef(0);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -31,13 +32,23 @@ export function CopyEmailButton({ email = PROFILE.email }: CopyEmailButtonProps)
   }, []);
 
   const handleCopy = async () => {
-    if (timerRef.current !== null) clearTimeout(timerRef.current);
+    const requestId = ++requestIdRef.current;
+    if (timerRef.current !== null) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+
     const copied = await copyTextToClipboard(email);
-    if (!mountedRef.current) return;
+    if (!mountedRef.current || requestId !== requestIdRef.current) return;
 
     setStatus(copied ? 'copied' : 'failed');
+    if (timerRef.current !== null) {
+      clearTimeout(timerRef.current);
+    }
     timerRef.current = setTimeout(() => {
-      if (mountedRef.current) setStatus('idle');
+      if (mountedRef.current && requestId === requestIdRef.current) {
+        setStatus('idle');
+      }
       timerRef.current = null;
     }, RESET_DELAY_MS);
   };

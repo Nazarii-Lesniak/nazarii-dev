@@ -4,6 +4,7 @@ import { cva } from 'class-variance-authority';
 import { Monitor, Moon, Sun } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { cn } from '@/shared/lib/cn';
 import { runWithViewTransition } from '@/shared/lib/viewTransition';
 import {
@@ -66,7 +67,9 @@ export function ThemeSwitcher() {
       prefRef.current = next;
       writeStoredTheme(next);
       applyThemeToDocument(next, getSystemIsDark());
-      setPreference(next);
+      flushSync(() => {
+        setPreference(next);
+      });
     });
   };
 

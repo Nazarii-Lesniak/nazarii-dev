@@ -47,12 +47,35 @@ describe('TechStackSection', () => {
 
     const panels = container.querySelectorAll('[role="tabpanel"]');
     expect(panels).toHaveLength(3);
+    tabs.forEach((tab, index) => {
+      const panel = panels[index];
+      expect(panel?.id).toBeTruthy();
+      expect(tab.getAttribute('aria-controls')).toBe(panel?.id);
+      expect(panel?.getAttribute('aria-labelledby')).toBe(tab.id);
+    });
     expect(panels[0]?.hasAttribute('hidden')).toBe(false);
     expect(panels[1]?.hasAttribute('hidden')).toBe(true);
     expect(panels[2]?.hasAttribute('hidden')).toBe(true);
 
     expect(screen.getByText('TypeScript')).toBeTruthy();
     expect(screen.getByText('Gemini · Codex · Claude')).toBeTruthy();
+  });
+
+  it('switches active tab and panel on pointer click', () => {
+    const { container } = renderTechStack();
+    const [frontendTab, backendTab, toolsTab] = screen.getAllByRole('tab');
+    const panels = container.querySelectorAll('[role="tabpanel"]');
+
+    fireEvent.click(backendTab);
+    expect(backendTab.getAttribute('aria-selected')).toBe('true');
+    expect(frontendTab.getAttribute('aria-selected')).toBe('false');
+    expect(panels[1]?.hasAttribute('hidden')).toBe(false);
+    expect(panels[0]?.hasAttribute('hidden')).toBe(true);
+
+    fireEvent.click(toolsTab);
+    expect(toolsTab.getAttribute('aria-selected')).toBe('true');
+    expect(panels[2]?.hasAttribute('hidden')).toBe(false);
+    expect(panels[1]?.hasAttribute('hidden')).toBe(true);
   });
 
   it('supports ArrowRight, ArrowLeft, End, and Home roving focus with immediate activation', () => {

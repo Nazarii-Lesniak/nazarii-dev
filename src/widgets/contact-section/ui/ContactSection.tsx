@@ -4,9 +4,26 @@ import { CopyEmailButton } from '@/features/copy-email';
 import { PROFILE } from '@/shared/config';
 import { buttonVariants, Surface } from '@/shared/ui';
 
+function formatChannelHandle(url: string): string {
+  const { hostname, pathname } = new URL(url);
+  const host = hostname.replace(/^www\./, '');
+  const cleanPath = pathname.replace(/\/+$/, '');
+  return host === 'linkedin.com' ? cleanPath.replace(/^\/+/, '') : `${host}${cleanPath}`;
+}
+
 const CONTACT_CHANNELS = [
-  { key: 'telegramLabel', href: PROFILE.telegramUrl, detail: 't.me/nazarii_lesniak', Icon: Send },
-  { key: 'linkedinLabel', href: PROFILE.linkedinUrl, detail: 'in/nazarii-lesniak', Icon: Globe },
+  {
+    key: 'telegramLabel',
+    href: PROFILE.telegramUrl,
+    detail: formatChannelHandle(PROFILE.telegramUrl),
+    Icon: Send,
+  },
+  {
+    key: 'linkedinLabel',
+    href: PROFILE.linkedinUrl,
+    detail: formatChannelHandle(PROFILE.linkedinUrl),
+    Icon: Globe,
+  },
   {
     key: 'githubLabel',
     href: PROFILE.githubUrl,

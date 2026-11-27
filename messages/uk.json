@@ -13,7 +13,9 @@
     "skipToContent": "Перейти до основного вмісту",
     "menuOpen": "Відкрити меню навігації",
     "menuClose": "Закрити меню навігації",
-    "homeAria": "Назарій Лесняк — на головну"
+    "homeAria": "Назарій Лесняк — на головну",
+    "primaryNavAria": "Основна навігація",
+    "mobileNavAria": "Мобільна навігація"
   },
   "hero": {
     "name": "Назарій Лесняк",
@@ -29,15 +31,9 @@
     "emailAria": "Написати на електронну пошту",
     "pauseMotion": "Зупинити рух",
     "resumeMotion": "Відновити рух",
-    "canvasLabel": "Інтерактивне полотно алгоритмічної геометрії",
-    "canvasCycleHint": "Клік для зміни патерну",
-    "sceneLabel": "Патерн",
-    "sceneSelectorAria": "Обрати візуальний патерн",
-    "scenes": {
-      "grid": "Сітка",
-      "wave": "Хвиля",
-      "constellation": "Сузір'я"
-    }
+    "canvasLabel": "Інтерактивне полотно логотипів технологій",
+    "canvasCycleHint": "Клік для зміни логотипа",
+    "logoSelectorAria": "Обрати логотип технології"
   },
   "projects": {
     "sectionTitle": "Проєкти",

@@ -12,7 +12,7 @@
   "coverImage": "/projects/my-bike-landing-page/cover.svg",
   "locales": {
     "uk": {
-      "title": "MyBike — Вітрина електровелосипедів",
+      "title": "MyBike — Вітрина міських велосипедів",
       "tagline": "Адаптивна продуктова вітрина з <picture> + WebP, IntersectionObserver-анімаціями та валідацією форми без перезавантаження",
       "description": "Адаптивний лендінг-вітрина міських велосипедів на HTML5, модульному SCSS (BEM) і чистому JavaScript. Проєкт оптимізує подачу зображень через елемент <picture>, WebP-джерела та @2x Retina-дескриптори, поєднуючи це з появою секцій на основі IntersectionObserver і доступною клієнтською валідацією форми.",
       "highlights": [

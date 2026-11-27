@@ -36,7 +36,7 @@ export function useParticleCanvas({
   prefersReducedMotion,
 }: UseParticleCanvasOptions) {
   const particlesRef = useRef<Particle[]>([]);
-  const sizeRef = useRef<{ width: number; height: number } | null>(null);
+  const sizeRef = useRef<{ width: number; height: number; dpr: number } | null>(null);
   const pointerRef = useRef<PointerState>({ x: 0, y: 0, active: false });
   const colorsRef = useRef<CanvasThemeColors>(readCanvasThemeColors());
   const isPausedRef = useRef(isPaused);
@@ -129,8 +129,12 @@ export function useParticleCanvas({
         stopLoop();
         return;
       }
-      sizeRef.current = { width, height };
       const dpr = clampDevicePixelRatio(window.devicePixelRatio || 1);
+      const prev = sizeRef.current;
+      if (prev && prev.width === width && prev.height === height && prev.dpr === dpr) {
+        return;
+      }
+      sizeRef.current = { width, height, dpr };
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
 

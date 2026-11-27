@@ -13,7 +13,9 @@
     "skipToContent": "Skip to main content",
     "menuOpen": "Open navigation menu",
     "menuClose": "Close navigation menu",
-    "homeAria": "Nazarii Lesniak — go to home"
+    "homeAria": "Nazarii Lesniak — go to home",
+    "primaryNavAria": "Primary navigation",
+    "mobileNavAria": "Mobile navigation"
   },
   "hero": {
     "name": "Nazarii Lesniak",
@@ -29,15 +31,9 @@
     "emailAria": "Send an email",
     "pauseMotion": "Pause motion",
     "resumeMotion": "Resume motion",
-    "canvasLabel": "Interactive algorithmic geometry canvas",
-    "canvasCycleHint": "Click to cycle pattern",
-    "sceneLabel": "Pattern",
-    "sceneSelectorAria": "Select visual pattern",
-    "scenes": {
-      "grid": "Grid",
-      "wave": "Wave",
-      "constellation": "Constellation"
-    }
+    "canvasLabel": "Interactive 5-technology logo particle canvas",
+    "canvasCycleHint": "Click canvas to cycle logo",
+    "logoSelectorAria": "Select technology logo"
   },
   "projects": {
     "sectionTitle": "Projects",

@@ -7,6 +7,7 @@ describe('useParticleCanvas edge cases', () => {
     raf: window.requestAnimationFrame,
     cancelRaf: window.cancelAnimationFrame,
     ro: window.ResizeObserver,
+    dpr: window.devicePixelRatio,
   };
 
   beforeEach(() => {
@@ -30,6 +31,7 @@ describe('useParticleCanvas edge cases', () => {
     window.requestAnimationFrame = originals.raf;
     window.cancelAnimationFrame = originals.cancelRaf;
     window.ResizeObserver = originals.ro;
+    Object.defineProperty(window, 'devicePixelRatio', { configurable: true, value: originals.dpr });
   });
 
   it('stops active rAF when ResizeObserver collapses dimensions to 0x0 post-mount', () => {
@@ -112,5 +114,61 @@ describe('useParticleCanvas edge cases', () => {
 
     expect(seenFills).toContain('#123456');
     expect(rafMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('skips duplicate ResizeObserver updates when width, height, and dpr are unchanged', () => {
+    window.requestAnimationFrame = vi.fn(() => 1) as unknown as typeof window.requestAnimationFrame;
+    window.cancelAnimationFrame = vi.fn();
+    Object.defineProperty(window, 'devicePixelRatio', { configurable: true, value: 1 });
+
+    let onResize: ResizeObserverCallback = () => {};
+    window.ResizeObserver = class {
+      constructor(cb: ResizeObserverCallback) {
+        onResize = cb;
+      }
+      observe = vi.fn();
+      disconnect = vi.fn();
+      unobserve = vi.fn();
+    } as unknown as typeof ResizeObserver;
+
+    const setTransform = vi.fn();
+    const containerRef = { current: document.createElement('div') };
+    const canvasRef = { current: document.createElement('canvas') };
+    vi.spyOn(canvasRef.current, 'getContext').mockReturnValue({
+      setTransform,
+      clearRect: vi.fn(),
+      fillRect: vi.fn(),
+      fillStyle: '',
+      globalAlpha: 1,
+    } as unknown as CanvasRenderingContext2D);
+
+    renderHook(() =>
+      useParticleCanvas({
+        containerRef,
+        canvasRef,
+        activeId: 'typescript',
+        isPaused: false,
+        prefersReducedMotion: false,
+      }),
+    );
+
+    expect(setTransform).toHaveBeenCalledTimes(1);
+
+    act(() => {
+      onResize(
+        [{ contentRect: { width: 320, height: 320 } } as ResizeObserverEntry],
+        {} as ResizeObserver,
+      );
+    });
+    expect(setTransform).toHaveBeenCalledTimes(1);
+
+    Object.defineProperty(window, 'devicePixelRatio', { configurable: true, value: 2 });
+    act(() => {
+      onResize(
+        [{ contentRect: { width: 320, height: 320 } } as ResizeObserverEntry],
+        {} as ResizeObserver,
+      );
+    });
+    expect(setTransform).toHaveBeenCalledTimes(2);
   });
 });

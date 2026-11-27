@@ -34,7 +34,7 @@ export function LocaleSwitcher() {
   const handleSelect = (nextLocale: AppLocale) => {
     if (nextLocale === locale) return;
     runWithViewTransition(() => {
-      router.replace(pathname, { locale: nextLocale });
+      router.replace(pathname, { locale: nextLocale, scroll: false });
     });
   };
 

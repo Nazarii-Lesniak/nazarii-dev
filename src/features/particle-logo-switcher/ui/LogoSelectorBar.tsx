@@ -35,7 +35,7 @@ export function LogoSelectorBar({ activeId, onSelect }: LogoSelectorBarProps) {
 
   return (
     <fieldset
-      aria-label={t('sceneSelectorAria')}
+      aria-label={t('logoSelectorAria')}
       className="m-0 flex w-full min-w-0 divide-x divide-hairline border border-hairline bg-surface p-0"
     >
       {CANVAS_LOGOS.map((logo) => {

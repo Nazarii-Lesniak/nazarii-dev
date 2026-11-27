@@ -65,6 +65,7 @@ export function TechStackSection() {
           {STACK_CATEGORIES.map((category, index) => {
             const isSelected = category.id === activeId;
             const tabId = `${baseId}-tab-${category.id}`;
+            const panelId = `${baseId}-panel-${category.id}`;
             return (
               <button
                 key={category.id}
@@ -75,6 +76,7 @@ export function TechStackSection() {
                 type="button"
                 role="tab"
                 aria-selected={isSelected}
+                aria-controls={panelId}
                 tabIndex={isSelected ? 0 : -1}
                 onClick={() => selectTabAtIndex(index, false)}
                 onKeyDown={(event) => handleKeyDown(event, index)}
@@ -95,9 +97,11 @@ export function TechStackSection() {
         {STACK_CATEGORIES.map((category) => {
           const isSelected = category.id === activeId;
           const tabId = `${baseId}-tab-${category.id}`;
+          const panelId = `${baseId}-panel-${category.id}`;
           return (
             <div
               key={category.id}
+              id={panelId}
               role="tabpanel"
               aria-labelledby={tabId}
               hidden={!isSelected}

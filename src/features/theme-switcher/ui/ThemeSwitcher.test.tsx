@@ -6,42 +6,32 @@ import { THEME_STORAGE_KEY } from '../model/theme';
 import { ThemeSwitcher } from './ThemeSwitcher';
 
 type MediaListener = (event: MediaQueryListEvent) => void;
+const DARK_QUERY = '(prefers-color-scheme: dark)';
 
 function installMatchMediaMock(initialDark = false) {
   let matchesDark = initialDark;
   const listeners = new Set<MediaListener>();
-
   window.matchMedia = vi.fn((query: string) => ({
     get matches() {
-      return query === '(prefers-color-scheme: dark)' ? matchesDark : false;
+      return query === DARK_QUERY ? matchesDark : false;
     },
     media: query,
     onchange: null,
     addListener: vi.fn(),
     removeListener: vi.fn(),
-    addEventListener: (_type: string, listener: EventListenerOrEventListenerObject) => {
-      if (query === '(prefers-color-scheme: dark)' && typeof listener === 'function') {
-        listeners.add(listener as MediaListener);
-      }
+    addEventListener: (_t: string, l: EventListenerOrEventListenerObject) => {
+      if (query === DARK_QUERY && typeof l === 'function') listeners.add(l as MediaListener);
     },
-    removeEventListener: (_type: string, listener: EventListenerOrEventListenerObject) => {
-      if (typeof listener === 'function') {
-        listeners.delete(listener as MediaListener);
-      }
+    removeEventListener: (_t: string, l: EventListenerOrEventListenerObject) => {
+      if (typeof l === 'function') listeners.delete(l as MediaListener);
     },
     dispatchEvent: vi.fn(),
   })) as unknown as typeof window.matchMedia;
-
   return {
     emitSystemDarkChange(nextDark: boolean) {
       matchesDark = nextDark;
-      const event = {
-        matches: nextDark,
-        media: '(prefers-color-scheme: dark)',
-      } as MediaQueryListEvent;
-      for (const listener of listeners) {
-        listener(event);
-      }
+      const event = { matches: nextDark, media: DARK_QUERY } as MediaQueryListEvent;
+      for (const listener of listeners) listener(event);
     },
   };
 }
@@ -56,6 +46,7 @@ function renderThemeSwitcher() {
 
 describe('ThemeSwitcher', () => {
   const originalMatchMedia = window.matchMedia;
+  const originalStartViewTransition = document.startViewTransition;
 
   beforeEach(() => {
     localStorage.clear();
@@ -67,6 +58,10 @@ describe('ThemeSwitcher', () => {
     cleanup();
     vi.restoreAllMocks();
     window.matchMedia = originalMatchMedia;
+    Object.defineProperty(document, 'startViewTransition', {
+      configurable: true,
+      value: originalStartViewTransition,
+    });
   });
 
   it('renders a 3-button inline segmented group without dropdowns', () => {
@@ -129,5 +124,23 @@ describe('ThemeSwitcher', () => {
     expect(document.querySelector('meta[name="color-scheme"]')?.getAttribute('content')).toBe(
       'light',
     );
+  });
+
+  it('flushes React state synchronously inside startViewTransition callback', () => {
+    installMatchMediaMock(false);
+    renderThemeSwitcher();
+    const darkBtn = screen.getByRole('button', { name: enMessages.theme.dark });
+    let pressedInsideTransition: string | null = null;
+    Object.defineProperty(document, 'startViewTransition', {
+      configurable: true,
+      value: vi.fn((update: () => void) => {
+        update();
+        pressedInsideTransition = darkBtn.getAttribute('aria-pressed');
+        return { finished: Promise.resolve() };
+      }),
+    });
+
+    fireEvent.click(darkBtn);
+    expect(pressedInsideTransition).toBe('true');
   });
 });

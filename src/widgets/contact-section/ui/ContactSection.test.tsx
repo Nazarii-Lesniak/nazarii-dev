@@ -33,9 +33,11 @@ describe('ContactSection', () => {
 
     const telegramLink = screen.getByRole('link', { name: /Telegram/i });
     expect(telegramLink.getAttribute('href')).toBe(PROFILE.telegramUrl);
+    expect(screen.getByText('t.me/nazarii_lesniak')).toBeTruthy();
 
     const linkedinLink = screen.getByRole('link', { name: /LinkedIn/i });
     expect(linkedinLink.getAttribute('href')).toBe(PROFILE.linkedinUrl);
+    expect(screen.getByText('in/nazarii-lesniak')).toBeTruthy();
 
     const githubLink = screen.getByRole('link', { name: /GitHub/i });
     expect(githubLink.getAttribute('href')).toBe(PROFILE.githubUrl);
