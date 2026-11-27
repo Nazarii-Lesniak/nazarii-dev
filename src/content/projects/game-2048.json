@@ -1,0 +1,55 @@
+{
+  "slug": "game-2048",
+  "order": 5,
+  "visible": true,
+  "featured": false,
+  "year": "2025",
+  "stack": ["JavaScript", "OOP", "SCSS", "HTML5", "BEM"],
+  "links": {
+    "demo": "https://nazarii-lesniak.github.io/game-2048",
+    "github": "https://github.com/Nazarii-Lesniak/game-2048"
+  },
+  "coverImage": "/projects/game-2048/cover.svg",
+  "locales": {
+    "uk": {
+      "title": "Гра 2048",
+      "tagline": "Браузерна головоломка 2048 з ізольованим OOP-рушієм Game та SCSS-сіткою позиціонування",
+      "description": "Реалізація класичної гри 2048 на ES6+ JavaScript, SCSS (BEM) та HTML5. Ігрова логіка інкапсульована в незалежному OOP-класі Game, який керує станом поля 4x4, злиттям плиток, підрахунком очок і перевіркою перемоги чи поразки окремо від рендерингу в DOM, а координати плиток обчислюються через SCSS-цикли @for.",
+      "highlights": [
+        "Відокремлений ES6+ OOP-рушій Game, що керує станом сітки 4x4, об'єднанням плиток, підрахунком очок і визначенням перемоги/поразки незалежно від DOM.",
+        "Обчислення координатної сітки через SCSS-цикли @for для плавного позиціонування й анімацій плиток.",
+        "Збереження найкращого результату в localStorage та структура стилів за методологією BEM."
+      ],
+      "challenges": [
+        {
+          "problem": "Змішування правил злиття плиток із маніпуляціями DOM ускладнює тестування та підтримку ігрового стану.",
+          "solution": "Ізолював ігрову механіку 4x4 у чистому OOP-класі Game, залишивши UI-шару лише відображення стану та обробку введення."
+        },
+        {
+          "problem": "Плавне переміщення плиток по фіксованій сітці 4x4 без дублювання десятків CSS-правил координат.",
+          "solution": "Автоматизував генерацію позиційних класів через цикли @for у SCSS та додав збереження результату в localStorage."
+        }
+      ]
+    },
+    "en": {
+      "title": "2048 Game",
+      "tagline": "Browser 2048 puzzle powered by a decoupled ES6+ OOP Game engine and SCSS coordinate-grid styling",
+      "description": "Implementation of the classic 2048 puzzle built with ES6+ JavaScript, SCSS (BEM), and HTML5. A decoupled OOP Game engine class manages 4x4 board state, tile merges, win/loss detection, and scoring independently of DOM rendering, while SCSS @for loops drive tile coordinate positioning and animations.",
+      "highlights": [
+        "Decoupled ES6+ OOP Game engine class managing 4x4 board state, tile merges, win/loss detection, and scoring independently of DOM rendering.",
+        "SCSS @for loop coordinate-grid calculation driving smooth tile positioning and animations.",
+        "localStorage score persistence paired with BEM-structured SCSS styling."
+      ],
+      "challenges": [
+        {
+          "problem": "Coupling board-merge logic directly to DOM mutations makes game rules brittle and hard to reason about.",
+          "solution": "Isolated all 4x4 state transitions, merge rules, and win/loss detection inside a standalone ES6+ OOP Game class."
+        },
+        {
+          "problem": "Maintaining clean tile coordinates and smooth movement across a 4x4 grid without repetitive CSS rules.",
+          "solution": "Generated grid coordinate positioning with SCSS @for loops and persisted scores in localStorage."
+        }
+      ]
+    }
+  }
+}

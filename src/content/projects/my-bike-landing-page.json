@@ -1,0 +1,56 @@
+{
+  "slug": "my-bike-landing-page",
+  "order": 4,
+  "visible": true,
+  "featured": false,
+  "year": "2025",
+  "stack": ["HTML5", "SCSS", "BEM", "JavaScript"],
+  "links": {
+    "demo": "https://nazarii-lesniak.github.io/my-bike-landing-page/",
+    "github": "https://github.com/Nazarii-Lesniak/my-bike-landing-page"
+  },
+  "coverImage": "/projects/my-bike-landing-page/cover.svg",
+  "locales": {
+    "uk": {
+      "title": "MyBike — Вітрина електровелосипедів",
+      "tagline": "Адаптивна продуктова вітрина з <picture> + WebP, IntersectionObserver-анімаціями та валідацією форми без перезавантаження",
+      "description": "Адаптивний лендінг-вітрина міських велосипедів на HTML5, модульному SCSS (BEM) і чистому JavaScript. Проєкт оптимізує подачу зображень через елемент <picture>, WebP-джерела та @2x Retina-дескриптори, поєднуючи це з появою секцій на основі IntersectionObserver і доступною клієнтською валідацією форми.",
+      "highlights": [
+        "Адаптивна вітрина продукту з оптимізацією зображень через <picture>, WebP-джерела та @2x дескриптори щільності для Retina-екранів.",
+        "Анімації появи блоків під керуванням IntersectionObserver замість дорогих scroll-обробників.",
+        "Модульна архітектура SCSS за методологією BEM для масштабованої стилізації компонентів.",
+        "Доступна клієнтська валідація контактної форми без перезавантаження сторінки."
+      ],
+      "challenges": [
+        {
+          "problem": "Завантаження оптимальних форматів і роздільності фотографій велосипедів на десктопах і мобільних екранах.",
+          "solution": "Застосував семантичний тег <picture> із WebP-джерелами та @2x Retina-дескрипторами щільності."
+        },
+        {
+          "problem": "Координована поява секцій при прокрутці та зворотний зв'язок форми без оновлення сторінки.",
+          "solution": "Налаштував спостереження видимості через IntersectionObserver і додав клієнтську валідацію форми із запобіганням перезавантаженню."
+        }
+      ]
+    },
+    "en": {
+      "title": "MyBike Landing Page",
+      "tagline": "Responsive product showcase with <picture> WebP optimization, IntersectionObserver reveals, and zero-reload form validation",
+      "description": "Responsive product showcase built with HTML5, modular BEM SCSS, and vanilla JavaScript. Optimizes responsive imagery using <picture>, WebP sources, and @2x Retina density descriptors, paired with IntersectionObserver-orchestrated reveal animations and zero-reload accessible form validation.",
+      "highlights": [
+        "Responsive product showcase optimizing imagery with <picture>, WebP sources, and @2x Retina density descriptors.",
+        "IntersectionObserver-orchestrated reveal animations paired with modular BEM SCSS architecture.",
+        "Zero-reload accessible client-side form validation."
+      ],
+      "challenges": [
+        {
+          "problem": "Serving crisp, bandwidth-conscious product photography across standard and Retina screens.",
+          "solution": "Structured responsive media with <picture> elements, WebP sources, and @2x density descriptors."
+        },
+        {
+          "problem": "Orchestrating scroll reveals cleanly while keeping contact form submission accessible and reload-free.",
+          "solution": "Used IntersectionObserver for viewport-triggered reveals and implemented zero-reload accessible client-side form validation."
+        }
+      ]
+    }
+  }
+}

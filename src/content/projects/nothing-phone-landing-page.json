@@ -1,0 +1,57 @@
+{
+  "slug": "nothing-phone-landing-page",
+  "order": 3,
+  "visible": true,
+  "featured": false,
+  "year": "2025",
+  "stack": ["HTML5", "SCSS", "BEM", "JavaScript"],
+  "links": {
+    "demo": "https://nazarii-lesniak.github.io/nothing-phone-landing-page/",
+    "github": "https://github.com/Nazarii-Lesniak/nothing-phone-landing-page"
+  },
+  "coverImage": "/projects/nothing-phone-landing-page/cover.svg",
+  "locales": {
+    "uk": {
+      "title": "Nothing Phone — Лендінг продукту",
+      "tagline": "Мінімалістичний продуктовий лендінг за макетом Figma з адаптивним WebP-пайплайном і чистим CSS",
+      "description": "Мінімалістичний продуктовий лендінг, реалізований у точній відповідності до дизайн-системи Figma з семантичними орієнтирами HTML5 та продуманою доступністю. Використовує адаптивну подачу зображень у форматі WebP (6 варіантів із підтримкою @2x Retina) та анімації появи без навантаження на основний потік JavaScript.",
+      "highlights": [
+        "Точне дотримання макета Figma із семантичними HTML5-орієнтирами (header, main, section, footer) та доступною навігацією.",
+        "Адаптивний медіа-пайплайн із 6 варіантів WebP-зображень та підтримкою @2x Retina-дисплеїв.",
+        "Анімації появи при прокрутці на чистому CSS/SCSS без навантаження на основний потік JavaScript.",
+        "Модульна структура стилів SCSS за суворою методологією BEM."
+      ],
+      "challenges": [
+        {
+          "problem": "Збереження чіткості продуктової графіки на різних брейкпоінтах та Retina-екранах без зайвої ваги зображень на мобільних пристроях.",
+          "solution": "Побудував адаптивний медіа-пайплайн із 6 варіантами WebP-ресурсів та @2x дескрипторами щільності пікселів."
+        },
+        {
+          "problem": "Плавні scroll-reveal переходи без JavaScript-слухачів прокрутки, що блокують основний потік.",
+          "solution": "Реалізував анімації появи виключно засобами CSS/SCSS та структурував усе дерево стилів за строгим BEM."
+        }
+      ]
+    },
+    "en": {
+      "title": "Nothing Phone Landing Page",
+      "tagline": "Minimalist product landing page matching the Figma spec with a 6-variant WebP pipeline and pure CSS reveals",
+      "description": "Minimalist product landing page built to match the Figma specification with semantic HTML5 landmarks and accessibility. Combines a responsive 6-variant WebP media pipeline with @2x Retina support and pure CSS/SCSS scroll-reveal animations structured under strict BEM methodology.",
+      "highlights": [
+        "Minimalist product landing page matching the Figma specification with semantic HTML5 landmarks and accessibility.",
+        "Responsive media pipeline serving 6 WebP image variants with @2x Retina support.",
+        "Pure CSS/SCSS scroll-reveal animations avoiding main-thread JavaScript overhead.",
+        "Modular SCSS stylesheet architecture structured with strict BEM methodology."
+      ],
+      "challenges": [
+        {
+          "problem": "Delivering sharp product imagery across viewports and high-DPI screens without shipping oversized assets to smaller devices.",
+          "solution": "Configured a responsive media pipeline serving 6 WebP image variants with @2x Retina descriptors."
+        },
+        {
+          "problem": "Achieving crisp reveal transitions without adding main-thread JavaScript scroll listeners.",
+          "solution": "Implemented pure CSS/SCSS scroll-reveal animations organized cleanly with strict BEM naming."
+        }
+      ]
+    }
+  }
+}

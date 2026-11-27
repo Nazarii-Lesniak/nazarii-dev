@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" fill="none">
+  <title>MyBike responsive product showcase wireframe preview</title>
+  <rect width="1200" height="675" fill="#05070D"/>
+  <path d="M0 112H1200M0 225H1200M0 337H1200M0 450H1200M0 562H1200M150 0V675M300 0V675M450 0V675M600 0V675M750 0V675M900 0V675M1050 0V675" stroke="#11182B" stroke-width="1"/>
+  <rect x="64" y="64" width="1072" height="547" fill="#0A0E1A" stroke="#223052" stroke-width="1.5"/>
+
+  <rect x="64" y="64" width="1072" height="48" fill="#0D1324" stroke="#223052" stroke-width="1.5"/>
+  <text x="88" y="93" fill="#E8ECF5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" letter-spacing="2.5">MYBIKE // PRODUCT SHOWCASE</text>
+  <text x="840" y="93" fill="#4F7CFF" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" letter-spacing="1.2">&lt;PICTURE&gt; WEBP @2X // BEM</text>
+
+  <!-- Bicycle architectural wireframe -->
+  <rect x="96" y="144" width="620" height="316" fill="#080C17" stroke="#223052" stroke-width="1.5"/>
+  <circle cx="246" cy="348" r="82" stroke="#4F7CFF" stroke-width="2"/>
+  <circle cx="246" cy="348" r="64" stroke="#223052" stroke-width="1" stroke-dasharray="5 5"/>
+  <circle cx="566" cy="348" r="82" stroke="#4F7CFF" stroke-width="2"/>
+  <circle cx="566" cy="348" r="64" stroke="#223052" stroke-width="1" stroke-dasharray="5 5"/>
+  <path d="M246 348L368 232H506L396 348H246ZM368 232L396 348M492 198L566 348M344 212H388M474 198H520" stroke="#E8ECF5" stroke-width="2.5"/>
+  <text x="118" y="176" fill="#6E7B99" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">VIEWPORT MEDIA // WEBP + RETINA 2X</text>
+
+  <!-- Right IntersectionObserver + Form validation modules -->
+  <rect x="748" y="144" width="356" height="148" fill="#0D1324" stroke="#4F7CFF" stroke-width="1.25"/>
+  <text x="770" y="174" fill="#4F7CFF" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" letter-spacing="1.4">INTERSECTIONOBSERVER</text>
+  <rect x="770" y="194" width="312" height="16" fill="#101B38" stroke="#4F7CFF" stroke-width="1"/>
+  <rect x="770" y="222" width="248" height="16" fill="#0A0E1A" stroke="#2D3E69" stroke-width="1"/>
+  <rect x="770" y="250" width="280" height="16" fill="#0A0E1A" stroke="#223052" stroke-width="1"/>
+
+  <rect x="748" y="312" width="356" height="148" fill="#0D1324" stroke="#223052" stroke-width="1.25"/>
+  <text x="770" y="342" fill="#E8ECF5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" letter-spacing="1.4">ZERO-RELOAD FORM VALIDATION</text>
+  <rect x="770" y="362" width="312" height="28" fill="#080C17" stroke="#2D3E69" stroke-width="1"/>
+  <rect x="770" y="402" width="180" height="32" fill="#4F7CFF"/>
+  <text x="802" y="422" fill="#05070D" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700">VALIDATE &amp; SEND</text>
+
+  <!-- Bottom spec strip -->
+  <rect x="96" y="488" width="1008" height="84" fill="#080C17" stroke="#223052" stroke-width="1"/>
+  <text x="120" y="524" fill="#E8ECF5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">HTML5 SEMANTIC SECTIONS // MODULAR BEM SCSS // RESPONSIVE MEDIA QUERIES</text>
+  <text x="120" y="548" fill="#4F7CFF" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">CLIENT-SIDE VALIDATION + ACCESSIBLE FOCUS STATES</text>
+</svg>

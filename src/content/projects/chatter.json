@@ -1,0 +1,79 @@
+{
+  "slug": "chatter",
+  "order": 1,
+  "visible": true,
+  "featured": true,
+  "coldStartNote": true,
+  "year": "2026",
+  "stack": [
+    "Next.js 16",
+    "React 19",
+    "TypeScript",
+    "Tailwind CSS v4",
+    "Zustand",
+    "Node.js",
+    "Express 5",
+    "WebSockets",
+    "PostgreSQL",
+    "JWT",
+    "Vitest",
+    "Biome"
+  ],
+  "links": {
+    "demo": "https://chatter-app-io.vercel.app",
+    "github": "https://github.com/Nazarii-Lesniak/chatter"
+  },
+  "coverImage": "/projects/chatter/cover.svg",
+  "locales": {
+    "uk": {
+      "title": "Chatter",
+      "tagline": "Застосунок обміну повідомленнями в реальному часі на Next.js 16, Express 5, WebSockets і PostgreSQL",
+      "description": "Повноцінний вебмесенджер із двостороннім зв'язком у реальному часі через WebSockets (ws), живою індикацією онлайн-присутності та надійною клієнт-серверною архітектурою. Фронтенд побудований за методологією Feature-Sliced Design (FSD) із перевіркою Steiger у CI, а бекенд розділений на шари сервісів і репозиторіїв, які тестуються у Vitest із використанням in-memory репозиторіїв.",
+      "highlights": [
+        "Двосторонній обмін повідомленнями в реальному часі та відстеження онлайн-присутності через WebSockets (ws) на базі Express 5 і PostgreSQL.",
+        "Архітектура фронтенду Feature-Sliced Design (FSD) з автоматичною перевіркою Steiger у CI та перевіркою якості коду через Biome.",
+        "Шаруватий бекенд із розділенням сервісів і репозиторіїв, покритий модульними тестами Vitest проти in-memory репозиторіїв.",
+        "Захищене WS-з'єднання із суворою валідацією вхідного payload до 64KB, heartbeat-пінгами та rate limiting для ендпоінтів автентифікації."
+      ],
+      "challenges": [
+        {
+          "problem": "Блокування міждоменних HttpOnly cookie браузерами між фронтендом на Vercel і окремо задеплоєним API-сервером.",
+          "solution": "Налаштував same-origin rewrite-проксі /api/* у Next.js, що дозволило безпечно передавати 30-денні JWT-сесії через HttpOnly cookie в межах одного origin."
+        },
+        {
+          "problem": "Автентифікація прямого WebSocket-з'єднання при розгортанні клієнта на Vercel, де проксі не може пересилати cookie на зовнішній WS-сервер.",
+          "solution": "Реалізував одноразові короткоживучі 60-секундні WS-тікети через POST /api/auth/ws-ticket із суворою перевіркою розміру повідомлень (ліміт 64KB) на сервері."
+        },
+        {
+          "problem": "Холодний старт free-tier бекенду та обриви з'єднання при зміні мережі або переході вкладки браузера у фоновий режим.",
+          "solution": "Впровадив перепідключення з exponential backoff і jitter, heartbeat-пінги, відновлення під час зміни видимості вкладки чи мережі та досинхронізацію пропущених повідомлень."
+        }
+      ]
+    },
+    "en": {
+      "title": "Chatter",
+      "tagline": "Real-time messaging app built with Next.js 16, Express 5, WebSockets, and PostgreSQL",
+      "description": "Full-stack real-time chat application with bidirectional WebSocket (ws) messaging, live online presence, and resilient session handling. The frontend follows Feature-Sliced Design (FSD) validated by Steiger in CI, while the Express 5 + PostgreSQL backend separates business services from data repositories tested with Vitest against in-memory repositories.",
+      "highlights": [
+        "Real-time bidirectional messaging and live online presence over WebSockets (ws) backed by Express 5 and PostgreSQL.",
+        "Frontend organized with Feature-Sliced Design (FSD), enforced by Steiger CI checks and Biome linting.",
+        "Layered backend separating services and repositories, tested in Vitest against in-memory repository implementations.",
+        "Hardened WebSocket transport with strict 64KB payload validation, heartbeat pings, and authentication rate limiting."
+      ],
+      "challenges": [
+        {
+          "problem": "Browsers blocking cross-site HttpOnly session cookies between the Vercel frontend and a separately hosted API server.",
+          "solution": "Configured a Next.js same-origin /api/* rewrite proxy so 30-day JWT sessions stay safely inside HttpOnly cookies on the primary origin."
+        },
+        {
+          "problem": "Authenticating direct WebSocket connections from a Vercel-hosted client without exposing long-lived JWTs or relying on cross-site cookies.",
+          "solution": "Added short-lived 60-second WS auth tickets issued via POST /api/auth/ws-ticket alongside strict 64KB WebSocket payload validation."
+        },
+        {
+          "problem": "Free-tier backend cold starts and dropped sockets during network switches or background tab suspension.",
+          "solution": "Implemented exponential backoff with jitter reconnects, heartbeat pings, tab/network visibility recovery, and missed-message resynchronization."
+        }
+      ]
+    }
+  }
+}

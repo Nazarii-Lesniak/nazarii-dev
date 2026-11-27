@@ -1,0 +1,57 @@
+{
+  "slug": "advanced-react-phone-catalog",
+  "order": 2,
+  "visible": true,
+  "featured": false,
+  "year": "2026",
+  "stack": ["React", "TypeScript", "SCSS", "Context API", "React Router"],
+  "links": {
+    "demo": "https://nazarii-lesniak.github.io/advanced-react-phone-catalog/",
+    "github": "https://github.com/Nazarii-Lesniak/advanced-react-phone-catalog"
+  },
+  "coverImage": "/projects/advanced-react-phone-catalog/cover.svg",
+  "locales": {
+    "uk": {
+      "title": "Nice Gadgets — Каталог смартфонів",
+      "tagline": "Адаптивний e-commerce SPA-каталог із синхронізацією фільтрів в URL, кошиком і перемикачем тем",
+      "description": "Багатосторінковий інтернет-каталог гаджетів на React і TypeScript із синхронізованими в URL параметрами фільтрації, сортування та пагінації (useCatalogParams), постійним кошиком і списком обраного, а також перемиканням світлої й темної тем. Архітектура побудована навколо спеціалізованих хуків, розділення бандлу за маршрутами та доступної розмітки.",
+      "highlights": [
+        "Синхронізація фільтрів, сортування, пошуку та пагінації через URL-параметри за допомогою хука useCatalogParams.",
+        "Постійний стан кошика, обраних товарів та теми оформлення (світла/темна) через Context API.",
+        "Набір кастомних хуків (useDebounce для пошуку, useSlider і useSwipe для сенсорних галерей), що відокремлюють логіку від UI-компонентів.",
+        "Ліниве завантаження маршрутів через React.lazy / Suspense, захист через Error Boundary та семантична доступність."
+      ],
+      "challenges": [
+        {
+          "problem": "Збереження стану каталогу при перезавантаженні сторінки та обміні посиланнями без зайвих повторних рендерів.",
+          "solution": "Інкапсулював роботу з query-параметрами у кастомному хуку useCatalogParams, поєднавши його з useDebounce для плавного введення пошукового запиту."
+        },
+        {
+          "problem": "Дублювання логіки слайдерів, свайпів та керування бандлом при розширенні кількості сторінок каталогу.",
+          "solution": "Виніс інтерактивну навігацію галереями в перевикористовувані хуки useSlider і useSwipe, а маршрути розділив за допомогою React.lazy, Suspense та Error Boundary."
+        }
+      ]
+    },
+    "en": {
+      "title": "Nice Gadgets — Phone Catalog",
+      "tagline": "Responsive e-commerce SPA catalog with URL-synced filters, persistent cart, and theme switching",
+      "description": "Responsive e-commerce catalog SPA built with React, TypeScript, SCSS, and React Router. Features URL-synchronized filtering, sorting, and pagination (useCatalogParams), persistent cart and favorites state, light/dark theme switching, reusable custom hooks, and route-level code splitting.",
+      "highlights": [
+        "URL-synchronized catalog filtering, sorting, search, and pagination powered by useCatalogParams.",
+        "Persistent shopping cart, favorites list, and light/dark theme switching managed via Context API.",
+        "Custom hooks (useDebounce for search, useSlider and useSwipe for touch galleries) keeping UI components concise and reusable.",
+        "Route-level code splitting via React.lazy / Suspense, Error Boundary protection, and semantic accessibility."
+      ],
+      "challenges": [
+        {
+          "problem": "Keeping catalog filters, sorting, and pagination shareable in the URL without noisy search updates.",
+          "solution": "Centralized search params state in useCatalogParams and paired search inputs with useDebounce to avoid redundant query updates."
+        },
+        {
+          "problem": "Preventing UI component bloat across product carousels and keeping initial route bundles lean.",
+          "solution": "Extracted touch and carousel controls into useSlider and useSwipe hooks and split routes with React.lazy, Suspense, and Error Boundaries."
+        }
+      ]
+    }
+  }
+}
