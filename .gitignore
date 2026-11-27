@@ -1,0 +1,9 @@
+node_modules
+.next
+out
+.superpowers
+.env*
+coverage
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
