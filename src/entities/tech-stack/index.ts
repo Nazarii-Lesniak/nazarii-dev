@@ -6,3 +6,9 @@ export {
   getCanvasLogoById,
   getNextCanvasLogoId,
 } from './model/canvasLogos';
+export {
+  STACK_CATEGORIES,
+  type TechStackCategory,
+  type TechStackCategoryId,
+  type TechStackItem,
+} from './model/stack';

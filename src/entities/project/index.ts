@@ -16,3 +16,4 @@ export {
   projectLocaleContentSchema,
   projectSchema,
 } from './model/schema';
+export { ProjectCard, type ProjectCardProps } from './ui/ProjectCard';

@@ -1,0 +1,46 @@
+import { cleanup, render, screen } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
+import { afterEach, describe, expect, it } from 'vitest';
+import { PROFILE } from '@/shared/config';
+import enMessages from '../../../../messages/en.json';
+import { ContactSection } from './ContactSection';
+
+describe('ContactSection', () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it('renders direct email, copy action, mailto, social/CV links, and zero forms or prefixes', () => {
+    const { container } = render(
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <ContactSection />
+      </NextIntlClientProvider>,
+    );
+
+    const section = container.querySelector('section#contact');
+    expect(section).toBeTruthy();
+    expect(container.querySelector('form')).toBeNull();
+    expect(screen.queryByText(/^\d{2}\s*\//)).toBeNull();
+
+    expect(
+      screen.getByRole('heading', { level: 2, name: enMessages.contact.sectionTitle }),
+    ).toBeTruthy();
+    expect(screen.getByText(PROFILE.email)).toBeTruthy();
+    expect(screen.getByRole('button', { name: enMessages.contact.copyEmail })).toBeTruthy();
+
+    const mailLink = screen.getByRole('link', { name: enMessages.contact.sendEmail });
+    expect(mailLink.getAttribute('href')).toBe(`mailto:${PROFILE.email}`);
+
+    const telegramLink = screen.getByRole('link', { name: /Telegram/i });
+    expect(telegramLink.getAttribute('href')).toBe(PROFILE.telegramUrl);
+
+    const linkedinLink = screen.getByRole('link', { name: /LinkedIn/i });
+    expect(linkedinLink.getAttribute('href')).toBe(PROFILE.linkedinUrl);
+
+    const githubLink = screen.getByRole('link', { name: /GitHub/i });
+    expect(githubLink.getAttribute('href')).toBe(PROFILE.githubUrl);
+
+    const cvLink = screen.getByRole('link', { name: /Resume \(PDF\)/i });
+    expect(cvLink.getAttribute('href')).toBe(PROFILE.cvPath);
+  });
+});
