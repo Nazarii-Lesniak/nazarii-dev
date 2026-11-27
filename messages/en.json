@@ -1,0 +1,105 @@
+{
+  "meta": {
+    "siteTitle": "Nazarii Lesniak — Software Engineer",
+    "siteDescription": "Engineering portfolio of Nazarii Lesniak: full-stack web applications, real-time systems, media services, and software architecture.",
+    "homeTitle": "Nazarii Lesniak — Software Engineer",
+    "projectTitleSuffix": "Project — Nazarii Lesniak"
+  },
+  "nav": {
+    "projects": "Projects",
+    "stack": "Stack",
+    "contact": "Contact",
+    "cv": "CV",
+    "skipToContent": "Skip to main content",
+    "menuOpen": "Open navigation menu",
+    "menuClose": "Close navigation menu",
+    "homeAria": "Nazarii Lesniak — go to home"
+  },
+  "hero": {
+    "name": "Nazarii Lesniak",
+    "role": "Software Engineer",
+    "buildsPrefix": "BUILDS //",
+    "buildsItems": ["FULL-STACK", "WEB INTERFACES", "REAL-TIME APPS", "API & DATA"],
+    "intro": "I design and build full-stack web applications with a focus on clean architecture, responsive interfaces, and predictable data flows. Here you'll find selected engineering projects covering real-time collaboration, media services, and developer tools.",
+    "viewProjects": "View projects",
+    "downloadCv": "Download CV",
+    "githubAria": "GitHub profile",
+    "linkedinAria": "LinkedIn profile",
+    "telegramAria": "Contact on Telegram",
+    "emailAria": "Send an email",
+    "pauseMotion": "Pause motion",
+    "resumeMotion": "Resume motion",
+    "canvasLabel": "Interactive algorithmic geometry canvas",
+    "canvasCycleHint": "Click to cycle pattern",
+    "sceneLabel": "Pattern",
+    "sceneSelectorAria": "Select visual pattern",
+    "scenes": {
+      "grid": "Grid",
+      "wave": "Wave",
+      "constellation": "Constellation"
+    }
+  },
+  "projects": {
+    "sectionTitle": "Projects",
+    "sectionSubtitle": "Selected engineering work and architecture notes",
+    "detailsCta": "Case study",
+    "liveDemoCta": "Live demo",
+    "githubCta": "Source code",
+    "backToProjects": "Back to projects",
+    "coldStartNote": "Hosted on a free tier — initial load may take 30–50s while the instance wakes up.",
+    "highlightsTitle": "Key highlights",
+    "challengesTitle": "Engineering challenges",
+    "problemLabel": "Problem",
+    "solutionLabel": "Solution",
+    "stackTitle": "Tech stack",
+    "previousProject": "Previous project",
+    "nextProject": "Next project",
+    "featuredBadge": "Featured",
+    "viewAllAria": "View all projects"
+  },
+  "stack": {
+    "sectionTitle": "Tech Stack",
+    "sectionSubtitle": "Core tools and technologies I build with",
+    "tabs": {
+      "frontend": "Frontend",
+      "backend": "Backend",
+      "tools": "Tools"
+    }
+  },
+  "contact": {
+    "sectionTitle": "Contact",
+    "sectionSubtitle": "Direct channels for engineering discussions and collaboration",
+    "emailLabel": "Email",
+    "copyEmail": "Copy email",
+    "emailCopied": "Copied",
+    "copyFailed": "Copy failed",
+    "sendEmail": "Send email",
+    "telegramLabel": "Telegram",
+    "linkedinLabel": "LinkedIn",
+    "githubLabel": "GitHub",
+    "cvLabel": "Resume (PDF)"
+  },
+  "footer": {
+    "location": "Ukraine",
+    "kyivTimeLabel": "Kyiv",
+    "backToTop": "Back to top",
+    "copyright": "© {year} Nazarii Lesniak"
+  },
+  "theme": {
+    "groupLabel": "Color theme",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "localeSwitcher": {
+    "label": "Language",
+    "uk": "UA",
+    "en": "EN"
+  },
+  "notFound": {
+    "code": "404",
+    "title": "Page not found",
+    "description": "The requested page does not exist or has been moved.",
+    "backHome": "Back to home"
+  }
+}

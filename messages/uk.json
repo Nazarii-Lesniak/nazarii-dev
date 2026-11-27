@@ -1,0 +1,105 @@
+{
+  "meta": {
+    "siteTitle": "Назарій Лесняк — Software Engineer",
+    "siteDescription": "Інженерне портфоліо Назарія Лесняка: full-stack вебзастосунки, системи реального часу, медіасервіси та архітектурні рішення.",
+    "homeTitle": "Назарій Лесняк — Software Engineer",
+    "projectTitleSuffix": "Проєкт — Назарій Лесняк"
+  },
+  "nav": {
+    "projects": "Проєкти",
+    "stack": "Стек",
+    "contact": "Контакти",
+    "cv": "CV",
+    "skipToContent": "Перейти до основного вмісту",
+    "menuOpen": "Відкрити меню навігації",
+    "menuClose": "Закрити меню навігації",
+    "homeAria": "Назарій Лесняк — на головну"
+  },
+  "hero": {
+    "name": "Назарій Лесняк",
+    "role": "Software Engineer",
+    "buildsPrefix": "BUILDS //",
+    "buildsItems": ["FULL-STACK", "ВЕБІНТЕРФЕЙСИ", "СИСТЕМИ НАЖИВО", "API ТА ДАНІ"],
+    "intro": "Проєктую та розробляю full-stack вебзастосунки з фокусом на чисту архітектуру, чуйні інтерфейси та передбачувані потоки даних. Тут зібрані вибрані інженерні проєкти: від взаємодії в реальному часі до медіасервісів та інструментів розробки.",
+    "viewProjects": "Всі проєкти",
+    "downloadCv": "Завантажити CV",
+    "githubAria": "Профіль GitHub",
+    "linkedinAria": "Профіль LinkedIn",
+    "telegramAria": "Зв'язатися в Telegram",
+    "emailAria": "Написати на електронну пошту",
+    "pauseMotion": "Зупинити рух",
+    "resumeMotion": "Відновити рух",
+    "canvasLabel": "Інтерактивне полотно алгоритмічної геометрії",
+    "canvasCycleHint": "Клік для зміни патерну",
+    "sceneLabel": "Патерн",
+    "sceneSelectorAria": "Обрати візуальний патерн",
+    "scenes": {
+      "grid": "Сітка",
+      "wave": "Хвиля",
+      "constellation": "Сузір'я"
+    }
+  },
+  "projects": {
+    "sectionTitle": "Проєкти",
+    "sectionSubtitle": "Вибрані інженерні проєкти та архітектурні рішення",
+    "detailsCta": "Детальніше",
+    "liveDemoCta": "Живе демо",
+    "githubCta": "Вихідний код",
+    "backToProjects": "До списку проєктів",
+    "coldStartNote": "Розгорнуто на безкоштовному тарифі — перший запуск може тривати 30–50с.",
+    "highlightsTitle": "Ключові особливості",
+    "challengesTitle": "Інженерні виклики",
+    "problemLabel": "Проблема",
+    "solutionLabel": "Рішення",
+    "stackTitle": "Технології",
+    "previousProject": "Попередній проєкт",
+    "nextProject": "Наступний проєкт",
+    "featuredBadge": "Вибраний",
+    "viewAllAria": "Переглянути всі проєкти"
+  },
+  "stack": {
+    "sectionTitle": "Технології",
+    "sectionSubtitle": "Основні інструменти та технології для розробки",
+    "tabs": {
+      "frontend": "Frontend",
+      "backend": "Backend",
+      "tools": "Інструменти"
+    }
+  },
+  "contact": {
+    "sectionTitle": "Контакти",
+    "sectionSubtitle": "Прямі канали для технічного обговорення та співпраці",
+    "emailLabel": "Ел. пошта",
+    "copyEmail": "Копіювати",
+    "emailCopied": "Скопійовано",
+    "copyFailed": "Не скопійовано",
+    "sendEmail": "Написати",
+    "telegramLabel": "Telegram",
+    "linkedinLabel": "LinkedIn",
+    "githubLabel": "GitHub",
+    "cvLabel": "Резюме (PDF)"
+  },
+  "footer": {
+    "location": "Україна",
+    "kyivTimeLabel": "Київ",
+    "backToTop": "На початок",
+    "copyright": "© {year} Назарій Лесняк"
+  },
+  "theme": {
+    "groupLabel": "Кольорова тема",
+    "system": "Система",
+    "light": "Світла",
+    "dark": "Темна"
+  },
+  "localeSwitcher": {
+    "label": "Мова",
+    "uk": "UA",
+    "en": "EN"
+  },
+  "notFound": {
+    "code": "404",
+    "title": "Сторінку не знайдено",
+    "description": "Запитувана сторінка не існує або була переміщена.",
+    "backHome": "На головну"
+  }
+}
