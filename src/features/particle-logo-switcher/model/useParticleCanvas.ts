@@ -36,7 +36,7 @@ export function useParticleCanvas({
   prefersReducedMotion,
 }: UseParticleCanvasOptions) {
   const particlesRef = useRef<Particle[]>([]);
-  const sizeRef = useRef({ width: 0, height: 0 });
+  const sizeRef = useRef<{ width: number; height: number } | null>(null);
   const pointerRef = useRef<PointerState>({ x: 0, y: 0, active: false });
   const colorsRef = useRef<CanvasThemeColors>(readCanvasThemeColors());
   const isPausedRef = useRef(isPaused);
@@ -65,24 +65,31 @@ export function useParticleCanvas({
       return;
     }
 
+    colorsRef.current = readCanvasThemeColors();
+
     const drawFrame = () => {
-      const { width, height } = sizeRef.current;
-      if (width <= 0 || height <= 0) {
+      const size = sizeRef.current;
+      if (!size || size.width <= 0 || size.height <= 0) {
         return;
       }
       const ctx = canvas.getContext('2d');
       if (!ctx) {
         return;
       }
-      renderParticlesFrame(ctx, particlesRef.current, width, height, colorsRef.current);
+      renderParticlesFrame(ctx, particlesRef.current, size.width, size.height, colorsRef.current);
     };
 
-    const canAnimate = () =>
-      !isPausedRef.current &&
-      !isOffscreenRef.current &&
-      !isDocHiddenRef.current &&
-      sizeRef.current.width > 0 &&
-      sizeRef.current.height > 0;
+    const canAnimate = () => {
+      const size = sizeRef.current;
+      return (
+        !isPausedRef.current &&
+        !isOffscreenRef.current &&
+        !isDocHiddenRef.current &&
+        size !== null &&
+        size.width > 0 &&
+        size.height > 0
+      );
+    };
 
     const stopLoop = () => {
       if (rafIdRef.current !== null) {
@@ -118,6 +125,8 @@ export function useParticleCanvas({
 
     const applyDimensions = (width: number, height: number) => {
       if (width <= 0 || height <= 0) {
+        sizeRef.current = null;
+        stopLoop();
         return;
       }
       sizeRef.current = { width, height };
@@ -159,8 +168,10 @@ export function useParticleCanvas({
     container.addEventListener('contentvisibilityautostatechange', handleContentVisibility);
 
     let intersectionObserver: IntersectionObserver | null = null;
-    const supportsContentVisibility = 'contentVisibility' in document.documentElement.style;
-    if (!supportsContentVisibility && typeof IntersectionObserver === 'function') {
+    const supportsContentVisibilityEvent =
+      'oncontentvisibilityautostatechange' in container ||
+      'ContentVisibilityAutoStateChangeEvent' in window;
+    if (!supportsContentVisibilityEvent && typeof IntersectionObserver === 'function') {
       intersectionObserver = new IntersectionObserver(
         (entries) => {
           isOffscreenRef.current = !(entries[0]?.isIntersecting ?? true);
@@ -197,6 +208,7 @@ export function useParticleCanvas({
 
     return () => {
       stopLoop();
+      sizeRef.current = null;
       syncLoopRef.current = null;
       resizeObserver?.disconnect();
       intersectionObserver?.disconnect();
@@ -211,10 +223,11 @@ export function useParticleCanvas({
     if (prefersReducedMotion) {
       return;
     }
-    const { width, height } = sizeRef.current;
-    if (width <= 0 || height <= 0) {
+    const size = sizeRef.current;
+    if (!size || size.width <= 0 || size.height <= 0) {
       return;
     }
+    const { width, height } = size;
 
     const targets = sampleLogoTargets(getCanvasLogoById(activeId), width, height);
     particlesRef.current =

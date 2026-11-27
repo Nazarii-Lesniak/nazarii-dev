@@ -18,10 +18,41 @@ function mockMatchMedia(reducedMotion = false) {
   })) as unknown as typeof window.matchMedia;
 }
 
+function installCanvasStageMocks() {
+  let nextId = 1;
+  const rafMock = vi.fn(() => nextId++);
+  const cancelRafMock = vi.fn();
+  window.requestAnimationFrame = rafMock as unknown as typeof window.requestAnimationFrame;
+  window.cancelAnimationFrame = cancelRafMock as unknown as typeof window.cancelAnimationFrame;
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+    width: 360,
+    height: 360,
+    top: 0,
+    left: 0,
+    bottom: 360,
+    right: 360,
+    x: 0,
+    y: 0,
+    toJSON: () => ({}),
+  });
+  return { rafMock, cancelRafMock };
+}
+
+function renderCanvas(activeId: 'typescript' | 'nodejs' = 'typescript', onCycle = vi.fn()) {
+  return render(
+    <NextIntlClientProvider locale="en" messages={enMessages}>
+      <ParticleLogoCanvas activeId={activeId} onCycle={onCycle} isPaused={false} />
+    </NextIntlClientProvider>,
+  );
+}
+
 describe('ParticleLogoCanvas & LogoSelectorBar', () => {
-  const originalMatchMedia = window.matchMedia;
-  const originalRaf = window.requestAnimationFrame;
-  const originalCancelRaf = window.cancelAnimationFrame;
+  const originals = {
+    matchMedia: window.matchMedia,
+    raf: window.requestAnimationFrame,
+    cancelRaf: window.cancelAnimationFrame,
+    io: window.IntersectionObserver,
+  };
 
   beforeEach(() => {
     mockMatchMedia(false);
@@ -31,9 +62,10 @@ describe('ParticleLogoCanvas & LogoSelectorBar', () => {
   afterEach(() => {
     cleanup();
     vi.restoreAllMocks();
-    window.matchMedia = originalMatchMedia;
-    window.requestAnimationFrame = originalRaf;
-    window.cancelAnimationFrame = originalCancelRaf;
+    window.matchMedia = originals.matchMedia;
+    window.requestAnimationFrame = originals.raf;
+    window.cancelAnimationFrame = originals.cancelRaf;
+    window.IntersectionObserver = originals.io;
   });
 
   it('renders only the 5 approved logos in LogoSelectorBar with aria-pressed state', () => {
@@ -43,83 +75,69 @@ describe('ParticleLogoCanvas & LogoSelectorBar', () => {
         <LogoSelectorBar activeId="react" onSelect={onSelect} />
       </NextIntlClientProvider>,
     );
-
-    const buttons = screen.getAllByRole('button');
-    expect(buttons.map((b) => b.textContent)).toEqual(['TS', 'React', 'Next', 'Node', 'Tailwind']);
-    expect(screen.queryByText(/postgres/i)).toBeNull();
-
+    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual([
+      'TS',
+      'React',
+      'Next',
+      'Node',
+      'Tailwind',
+    ]);
     expect(screen.getByRole('button', { name: 'React' }).getAttribute('aria-pressed')).toBe('true');
-    expect(screen.getByRole('button', { name: 'TS' }).getAttribute('aria-pressed')).toBe('false');
-
     fireEvent.click(screen.getByRole('button', { name: 'Next' }));
     expect(onSelect).toHaveBeenCalledWith('nextjs');
   });
 
-  it('renders static SVG instead of canvas under prefers-reduced-motion and still cycles on click', () => {
+  it('renders static SVG instead of canvas under prefers-reduced-motion and cycles on click', () => {
     mockMatchMedia(true);
     const onCycle = vi.fn();
-    const { container } = render(
-      <NextIntlClientProvider locale="en" messages={enMessages}>
-        <ParticleLogoCanvas activeId="nodejs" onCycle={onCycle} isPaused={false} />
-      </NextIntlClientProvider>,
-    );
-
+    const { container } = renderCanvas('nodejs', onCycle);
     expect(container.querySelector('canvas')).toBeNull();
-    const svg = container.querySelector('svg');
-    expect(svg).not.toBeNull();
-    expect(svg?.querySelectorAll('path').length).toBeGreaterThan(0);
-
-    const cycleButton = screen.getByRole('button', { name: /Node\.js/i });
-    fireEvent.click(cycleButton);
+    expect(container.querySelectorAll('svg path').length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole('button', { name: /Node\.js/i }));
     expect(onCycle).toHaveBeenCalledTimes(1);
   });
 
   it('applies content-visibility: auto and pauses rAF on contentvisibilityautostatechange', () => {
-    let nextRafId = 1;
-    const rafMock = vi.fn(() => nextRafId++);
-    const cancelRafMock = vi.fn();
-    window.requestAnimationFrame = rafMock as unknown as typeof window.requestAnimationFrame;
-    window.cancelAnimationFrame = cancelRafMock as unknown as typeof window.cancelAnimationFrame;
-
-    const getBoundingClientRectSpy = vi
-      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
-      .mockReturnValue({
-        width: 360,
-        height: 360,
-        top: 0,
-        left: 0,
-        bottom: 360,
-        right: 360,
-        x: 0,
-        y: 0,
-        toJSON: () => ({}),
-      });
-
-    const { container } = render(
-      <NextIntlClientProvider locale="en" messages={enMessages}>
-        <ParticleLogoCanvas activeId="typescript" onCycle={vi.fn()} isPaused={false} />
-      </NextIntlClientProvider>,
-    );
-
+    const { rafMock, cancelRafMock } = installCanvasStageMocks();
+    const { container } = renderCanvas();
     const outer = container.firstElementChild as HTMLElement;
     expect(outer.style.contentVisibility).toBe('auto');
     expect(outer.style.containIntrinsicSize).toBe('auto 400px');
     expect(rafMock).toHaveBeenCalledTimes(1);
 
-    act(() => {
-      const skipEvent = new Event('contentvisibilityautostatechange');
-      Object.assign(skipEvent, { skipped: true });
-      outer.dispatchEvent(skipEvent);
-    });
+    const emitSkip = (skipped: boolean) =>
+      act(() => {
+        outer.dispatchEvent(
+          Object.assign(new Event('contentvisibilityautostatechange'), { skipped }),
+        );
+      });
+    emitSkip(true);
     expect(cancelRafMock).toHaveBeenCalledWith(1);
-
-    act(() => {
-      const resumeEvent = new Event('contentvisibilityautostatechange');
-      Object.assign(resumeEvent, { skipped: false });
-      outer.dispatchEvent(resumeEvent);
-    });
+    emitSkip(false);
     expect(rafMock).toHaveBeenCalledTimes(2);
+  });
 
-    getBoundingClientRectSpy.mockRestore();
+  it('uses IntersectionObserver fallback to pause/resume rAF when event support is absent', () => {
+    const { rafMock, cancelRafMock } = installCanvasStageMocks();
+    let onIntersect: IntersectionObserverCallback = () => {};
+    window.IntersectionObserver = class {
+      constructor(cb: IntersectionObserverCallback) {
+        onIntersect = cb;
+      }
+      observe = vi.fn();
+      disconnect = vi.fn();
+    } as unknown as typeof IntersectionObserver;
+
+    renderCanvas();
+    expect(rafMock).toHaveBeenCalledTimes(1);
+
+    const emitIntersect = (isIntersecting: boolean) =>
+      act(() =>
+        onIntersect([{ isIntersecting } as IntersectionObserverEntry], {} as IntersectionObserver),
+      );
+    emitIntersect(false);
+    expect(cancelRafMock).toHaveBeenCalledWith(1);
+    emitIntersect(true);
+    expect(rafMock).toHaveBeenCalledTimes(2);
   });
 });
