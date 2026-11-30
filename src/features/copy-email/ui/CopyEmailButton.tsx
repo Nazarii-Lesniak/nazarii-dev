@@ -1,24 +1,36 @@
 'use client';
 
-import { Check, Copy, X } from 'lucide-react';
+import { CheckCheck, Copy, Mail, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import { PROFILE } from '@/shared/config';
 import { cn } from '@/shared/lib/cn';
-import { Button } from '@/shared/ui';
 import { copyTextToClipboard } from '../model/copyText';
 
 type CopyStatus = 'idle' | 'copied' | 'failed';
-const RESET_DELAY_MS = 2200;
+const RESET_DELAY_MS = 2000;
+
+const BURST_PARTICLES = [
+  { x: '-54px', y: '-34px', hollow: false, size: 'size-1.5' },
+  { x: '-26px', y: '-48px', hollow: true, size: 'size-2' },
+  { x: '8px', y: '-52px', hollow: false, size: 'size-1.5' },
+  { x: '42px', y: '-42px', hollow: true, size: 'size-1.5' },
+  { x: '62px', y: '-18px', hollow: false, size: 'size-2' },
+  { x: '60px', y: '22px', hollow: false, size: 'size-1.5' },
+  { x: '34px', y: '46px', hollow: true, size: 'size-2' },
+  { x: '-6px', y: '50px', hollow: false, size: 'size-1.5' },
+  { x: '-44px', y: '40px', hollow: true, size: 'size-1.5' },
+  { x: '-62px', y: '10px', hollow: false, size: 'size-2' },
+] as const;
 
 export interface CopyEmailButtonProps {
   email?: string;
 }
 
-/** Copies the author email address with an external polite live-region confirmation. */
 export function CopyEmailButton({ email = PROFILE.email }: CopyEmailButtonProps) {
   const t = useTranslations('contact');
   const [status, setStatus] = useState<CopyStatus>('idle');
+  const [burstKey, setBurstKey] = useState(0);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const mountedRef = useRef(true);
   const requestIdRef = useRef(0);
@@ -42,9 +54,10 @@ export function CopyEmailButton({ email = PROFILE.email }: CopyEmailButtonProps)
     if (!mountedRef.current || requestId !== requestIdRef.current) return;
 
     setStatus(copied ? 'copied' : 'failed');
-    if (timerRef.current !== null) {
-      clearTimeout(timerRef.current);
+    if (copied) {
+      setBurstKey((prev) => prev + 1);
     }
+
     timerRef.current = setTimeout(() => {
       if (mountedRef.current && requestId === requestIdRef.current) {
         setStatus('idle');
@@ -53,26 +66,74 @@ export function CopyEmailButton({ email = PROFILE.email }: CopyEmailButtonProps)
     }, RESET_DELAY_MS);
   };
 
-  const Icon = status === 'copied' ? Check : status === 'failed' ? X : Copy;
+  const ActionIcon = status === 'copied' ? CheckCheck : status === 'failed' ? X : Copy;
   const feedback =
     status === 'copied' ? t('emailCopied') : status === 'failed' ? t('copyFailed') : '';
+  const isCopied = status === 'copied';
 
   return (
-    <div className="inline-flex flex-wrap items-center gap-2">
-      <Button variant="outline" size="sm" onClick={handleCopy}>
-        <Icon className={cn('size-3.5', status === 'copied' && 'text-accent')} aria-hidden="true" />
-        <span>{t('copyEmail')}</span>
-      </Button>
-      <span
-        role="status"
-        aria-live="polite"
+    <div className="relative h-full">
+      <button
+        type="button"
+        onClick={handleCopy}
+        aria-label={`${t('copyEmail')}: ${email}`}
+        data-copy-status={status}
         className={cn(
-          'rounded-none font-mono text-xs tracking-wide uppercase transition-opacity duration-150 motion-reduce:transition-none',
-          status === 'copied' && 'border border-accent/40 bg-accent-tint px-2 py-1 text-accent',
-          status === 'failed' && 'border border-hairline-strong bg-surface px-2 py-1 text-ink',
-          status === 'idle' && 'sr-only opacity-0',
+          'group relative flex h-full w-full cursor-pointer flex-col gap-3 rounded-none border p-4 text-left transition-colors duration-300 ease-out active:scale-[0.985] motion-reduce:transform-none motion-reduce:transition-none',
+          'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+          isCopied
+            ? 'border-emerald-600 bg-emerald-600 text-white dark:border-emerald-400 dark:bg-emerald-500 dark:text-slate-950'
+            : 'border-hairline bg-surface text-ink hover:border-accent hover:bg-surface-hover',
         )}
       >
+        <div
+          className={cn(
+            'flex w-full items-center justify-between transition-colors duration-300',
+            isCopied ? 'text-current' : 'text-muted group-hover:text-accent',
+          )}
+        >
+          <Mail className="size-4" aria-hidden="true" />
+          <ActionIcon className="size-4" aria-hidden="true" />
+        </div>
+
+        <div className="flex flex-col gap-0.5">
+          <span className="font-mono text-xs font-medium tracking-wider uppercase">
+            {t('emailLabel')}
+          </span>
+          <span
+            className={cn(
+              'font-mono text-xs break-all transition-colors duration-300',
+              isCopied ? 'text-current/90' : 'text-muted',
+            )}
+          >
+            {email}
+          </span>
+        </div>
+      </button>
+
+      {burstKey > 0 ? (
+        <span
+          key={burstKey}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-visible"
+        >
+          {BURST_PARTICLES.map((particle) => (
+            <span
+              key={`${particle.x}-${particle.y}`}
+              style={{ '--burst-x': particle.x, '--burst-y': particle.y } as CSSProperties}
+              className={cn(
+                'animate-click-burst absolute',
+                particle.size,
+                particle.hollow
+                  ? 'border border-emerald-500 bg-transparent dark:border-emerald-400'
+                  : 'bg-emerald-500 dark:bg-emerald-400',
+              )}
+            />
+          ))}
+        </span>
+      ) : null}
+
+      <span role="status" aria-live="polite" className="sr-only">
         {feedback}
       </span>
     </div>
