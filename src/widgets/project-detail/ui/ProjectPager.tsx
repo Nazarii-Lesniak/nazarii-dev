@@ -16,7 +16,6 @@ const PAGER_LINK_CLASS = cn(
   'group flex flex-col gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
 );
 
-/** Previous/next project pager with balanced empty slots at list boundaries. */
 export function ProjectPager({ prev, next, locale }: ProjectPagerProps) {
   const t = useTranslations('projects');
 

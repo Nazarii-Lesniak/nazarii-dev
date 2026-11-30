@@ -2,14 +2,13 @@
   "slug": "game-2048",
   "order": 5,
   "visible": true,
-  "featured": false,
   "year": "2025",
   "stack": ["JavaScript", "OOP", "SCSS", "HTML5", "BEM"],
   "links": {
     "demo": "https://nazarii-lesniak.github.io/game-2048",
     "github": "https://github.com/Nazarii-Lesniak/game-2048"
   },
-  "coverImage": "/projects/game-2048/cover.svg",
+  "coverImage": "/projects/game-2048/cover.png",
   "locales": {
     "uk": {
       "title": "Гра 2048",

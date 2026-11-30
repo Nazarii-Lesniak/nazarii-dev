@@ -2,7 +2,6 @@
   "slug": "chatter",
   "order": 1,
   "visible": true,
-  "featured": true,
   "coldStartNote": true,
   "year": "2026",
   "stack": [
@@ -23,7 +22,7 @@
     "demo": "https://chatter-app-io.vercel.app",
     "github": "https://github.com/Nazarii-Lesniak/chatter"
   },
-  "coverImage": "/projects/chatter/cover.svg",
+  "coverImage": "/projects/chatter/cover.png",
   "locales": {
     "uk": {
       "title": "Chatter",

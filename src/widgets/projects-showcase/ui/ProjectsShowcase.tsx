@@ -7,12 +7,16 @@ export interface ProjectsShowcaseProps {
   locale: AppLocale;
 }
 
-/** Asymmetric responsive showcase grid displaying visible projects sorted by order. */
 export function ProjectsShowcase({ projects, locale }: ProjectsShowcaseProps) {
   const t = useTranslations('projects');
 
   return (
-    <section id="projects" aria-labelledby="projects-heading" className="border-b border-hairline">
+    <section
+      id="projects"
+      tabIndex={-1}
+      aria-labelledby="projects-heading"
+      className="scroll-mt-20 border-b border-hairline outline-none"
+    >
       <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:py-20">
         <h2
           id="projects-heading"

@@ -2,14 +2,13 @@
   "slug": "my-bike-landing-page",
   "order": 4,
   "visible": true,
-  "featured": false,
   "year": "2025",
   "stack": ["HTML5", "SCSS", "BEM", "JavaScript"],
   "links": {
     "demo": "https://nazarii-lesniak.github.io/my-bike-landing-page/",
     "github": "https://github.com/Nazarii-Lesniak/my-bike-landing-page"
   },
-  "coverImage": "/projects/my-bike-landing-page/cover.svg",
+  "coverImage": "/projects/my-bike-landing-page/cover.png",
   "locales": {
     "uk": {
       "title": "MyBike — Вітрина міських велосипедів",

@@ -20,14 +20,13 @@ const SAMPLE_PROJECTS: Project[] = [
     slug: 'chatter',
     order: 1,
     visible: true,
-    featured: true,
     year: '2026',
     stack: ['Next.js 16', 'TypeScript'],
     links: {
       demo: 'https://chatter-app-io.vercel.app',
       github: 'https://github.com/Nazarii-Lesniak/chatter',
     },
-    coverImage: '/projects/chatter/cover.svg',
+    coverImage: '/projects/chatter/cover.png',
     locales: {
       uk: {
         title: 'Chatter',
@@ -49,13 +48,12 @@ const SAMPLE_PROJECTS: Project[] = [
     slug: 'internal-cli',
     order: 2,
     visible: true,
-    featured: false,
     year: '2025',
     stack: ['Node.js'],
     links: {
       github: 'https://github.com/Nazarii-Lesniak/internal-cli',
     },
-    coverImage: '/projects/game-2048/cover.svg',
+    coverImage: '/projects/game-2048/cover.png',
     locales: {
       uk: {
         title: 'CLI Інструмент',
@@ -80,7 +78,7 @@ describe('ProjectsShowcase & ProjectCard', () => {
     cleanup();
   });
 
-  it('renders section heading without numeric prefix, featured col-span-2 card, and conditional links', () => {
+  it('renders section heading without numeric prefix, uniform cards, and conditional links', () => {
     const { container } = render(
       <NextIntlClientProvider locale="en" messages={enMessages}>
         <ProjectsShowcase projects={SAMPLE_PROJECTS} locale="en" />
@@ -96,10 +94,9 @@ describe('ProjectsShowcase & ProjectCard', () => {
 
     const articles = container.querySelectorAll('article');
     expect(articles).toHaveLength(2);
-    expect(articles[0]?.className).toContain('md:col-span-2');
+    expect(articles[0]?.className).not.toContain('md:col-span-2');
     expect(articles[1]?.className).not.toContain('md:col-span-2');
 
-    expect(screen.getByText(enMessages.projects.featuredBadge)).toBeTruthy();
     expect(screen.getByText('2026')).toBeTruthy();
     expect(screen.getByAltText('Chatter')).toBeTruthy();
 

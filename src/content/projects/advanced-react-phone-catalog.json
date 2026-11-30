@@ -2,14 +2,13 @@
   "slug": "advanced-react-phone-catalog",
   "order": 2,
   "visible": true,
-  "featured": false,
   "year": "2026",
   "stack": ["React", "TypeScript", "SCSS", "Context API", "React Router"],
   "links": {
     "demo": "https://nazarii-lesniak.github.io/advanced-react-phone-catalog/",
     "github": "https://github.com/Nazarii-Lesniak/advanced-react-phone-catalog"
   },
-  "coverImage": "/projects/advanced-react-phone-catalog/cover.svg",
+  "coverImage": "/projects/advanced-react-phone-catalog/cover.png",
   "locales": {
     "uk": {
       "title": "Nice Gadgets — Каталог смартфонів",

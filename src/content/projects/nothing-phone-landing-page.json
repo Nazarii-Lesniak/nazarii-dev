@@ -2,14 +2,13 @@
   "slug": "nothing-phone-landing-page",
   "order": 3,
   "visible": true,
-  "featured": false,
   "year": "2025",
   "stack": ["HTML5", "SCSS", "BEM", "JavaScript"],
   "links": {
     "demo": "https://nazarii-lesniak.github.io/nothing-phone-landing-page/",
     "github": "https://github.com/Nazarii-Lesniak/nothing-phone-landing-page"
   },
-  "coverImage": "/projects/nothing-phone-landing-page/cover.svg",
+  "coverImage": "/projects/nothing-phone-landing-page/cover.png",
   "locales": {
     "uk": {
       "title": "Nothing Phone — Лендінг продукту",

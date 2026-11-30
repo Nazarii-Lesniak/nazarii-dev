@@ -15,7 +15,6 @@ const BACK_LINK_CLASS =
 const FRAME_CLASS = 'overflow-hidden rounded-none border border-hairline bg-surface';
 const IMAGE_BASE = { width: 1200, height: 675, className: 'aspect-video w-full object-cover' };
 
-/** Primary project case-study body: back link, metadata, media, summary, and highlights. */
 export function ProjectDetailBody({ project, locale }: ProjectDetailBodyProps) {
   const t = useTranslations('projects');
   const content = project.locales[locale];
@@ -37,7 +36,6 @@ export function ProjectDetailBody({ project, locale }: ProjectDetailBodyProps) {
       <div className="flex flex-col gap-5 border-b border-hairline pb-8">
         <div className="flex flex-wrap items-center gap-3">
           <span className="font-mono text-xs tabular-nums text-muted">{project.year}</span>
-          {project.featured ? <Badge variant="accent">{t('featuredBadge')}</Badge> : null}
         </div>
         <h1
           tabIndex={-1}
@@ -62,7 +60,7 @@ export function ProjectDetailBody({ project, locale }: ProjectDetailBodyProps) {
               href={href}
               target="_blank"
               rel="noopener noreferrer"
-              className={buttonVariants({ variant, size: 'md' })}
+              className={buttonVariants({ variant, size: 'md', trace: true })}
             >
               <span>{label}</span>
               <ArrowUpRight className="size-4" aria-hidden="true" />

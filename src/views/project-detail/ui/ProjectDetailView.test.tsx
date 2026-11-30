@@ -19,7 +19,6 @@ const FEATURED_PROJECT: Project = {
   slug: 'chatter',
   order: 1,
   visible: true,
-  featured: true,
   coldStartNote: true,
   year: '2026',
   stack: ['Next.js 16', 'TypeScript', 'PostgreSQL'],
@@ -27,8 +26,8 @@ const FEATURED_PROJECT: Project = {
     demo: 'https://chatter-app-io.vercel.app',
     github: 'https://github.com/Nazarii-Lesniak/chatter',
   },
-  coverImage: '/projects/chatter/cover.svg',
-  gallery: ['/projects/game-2048/cover.svg'],
+  coverImage: '/projects/chatter/cover.png',
+  gallery: ['/projects/game-2048/cover.png'],
   locales: {
     uk: {
       title: 'Chatter',
@@ -51,13 +50,12 @@ const NEXT_PROJECT: Project = {
   slug: 'game-2048',
   order: 2,
   visible: true,
-  featured: false,
   year: '2025',
   stack: ['JavaScript', 'OOP'],
   links: {
     github: 'https://github.com/Nazarii-Lesniak/game-2048',
   },
-  coverImage: '/projects/game-2048/cover.svg',
+  coverImage: '/projects/game-2048/cover.png',
   locales: {
     uk: {
       title: 'Гра 2048',
