@@ -30,8 +30,13 @@ export interface FieldBounds {
   height: number;
 }
 
+export interface StepOptions {
+  speedMultiplier?: number;
+}
+
 const MAX_DPR = 2;
 const MAX_STEP_DT = 0.05;
+const MAX_SUBSTEP_DT = 0.025;
 const SPRING_STIFFNESS = 32;
 const VELOCITY_DAMPING = 8;
 const DEFAULT_POINTER_RADIUS = 88;
@@ -71,7 +76,6 @@ function pickEvenly<T>(items: readonly T[], index: number, total: number): T {
   return items[mappedIndex];
 }
 
-/** Clamps devicePixelRatio into [1, 2] and normalizes invalid/non-positive values to 1. */
 export function clampDevicePixelRatio(dpr: number): number {
   if (!Number.isFinite(dpr) || dpr <= 0) {
     return 1;
@@ -79,10 +83,6 @@ export function clampDevicePixelRatio(dpr: number): number {
   return Math.min(MAX_DPR, dpr);
 }
 
-/**
- * Initializes a deterministic particle field distributed across sampled target coordinates,
- * falling back gracefully when targets are empty or non-finite.
- */
 export function createParticleField(
   targets: readonly Point2D[],
   count: number,
@@ -115,10 +115,57 @@ export function createParticleField(
   });
 }
 
-/**
- * Morphs an existing particle field toward a new target set without resetting particle count
- * or live positions/velocities.
- */
+export function resizeParticleField(
+  particles: readonly Particle[],
+  targets: readonly Point2D[],
+  nextCount: number,
+  bounds?: FieldBounds,
+): Particle[] {
+  if (!Number.isFinite(nextCount) || nextCount <= 0) {
+    return [];
+  }
+
+  const total = Math.floor(nextCount);
+  if (particles.length === 0) {
+    return createParticleField(targets, total, bounds);
+  }
+
+  const validTargets = filterValidTargets(targets);
+  const resolvedTargets =
+    validTargets.length > 0 ? validTargets : buildFallbackTargets(total, bounds);
+
+  return Array.from({ length: total }, (_, index) => {
+    const target = pickEvenly(resolvedTargets, index, total);
+    if (index < particles.length) {
+      const existing = particles[index];
+      return {
+        ...existing,
+        x: sanitizeFinite(existing.x, target.x),
+        y: sanitizeFinite(existing.y, target.y),
+        vx: sanitizeFinite(existing.vx),
+        vy: sanitizeFinite(existing.vy),
+        tx: target.x,
+        ty: target.y,
+        tone: target.tone ?? existing.tone,
+      };
+    }
+
+    const jitterAngle = index * GOLDEN_ANGLE;
+    const jitterDist = (index % 6) * 2;
+    return {
+      x: target.x + Math.cos(jitterAngle) * jitterDist,
+      y: target.y + Math.sin(jitterAngle) * jitterDist,
+      vx: 0,
+      vy: 0,
+      tx: target.x,
+      ty: target.y,
+      size: 1.4 + (index % 3) * 0.4,
+      alpha: 0.72 + (index % 4) * 0.07,
+      tone: target.tone ?? (index % 4 === 0 ? 'ink' : 'accent'),
+    };
+  });
+}
+
 export function reassignParticleTargets(
   particles: readonly Particle[],
   nextTargets: readonly Point2D[],
@@ -155,21 +202,68 @@ export function reassignParticleTargets(
   });
 }
 
-/**
- * Advances particle physics in place by a bounded time step (seconds) using a damped
- * spring toward target coordinates and radial pointer repulsion when active.
- */
+export function explodeParticles(
+  particles: Particle[],
+  originX: number,
+  originY: number,
+  strength = 0.5,
+): Particle[] {
+  if (particles.length === 0 || !Number.isFinite(originX) || !Number.isFinite(originY)) {
+    return particles;
+  }
+
+  const clampedStrength = Number.isFinite(strength) ? Math.min(1, Math.max(0.05, strength)) : 0.5;
+  const baseImpulse = 220 + clampedStrength * 780;
+
+  for (let index = 0; index < particles.length; index += 1) {
+    const particle = particles[index];
+    const x = sanitizeFinite(particle.x, sanitizeFinite(particle.tx));
+    const y = sanitizeFinite(particle.y, sanitizeFinite(particle.ty));
+    const dx = x - originX;
+    const dy = y - originY;
+    const dist = Math.hypot(dx, dy);
+
+    let dirX: number;
+    let dirY: number;
+    if (dist < 0.001) {
+      const angle = index * GOLDEN_ANGLE;
+      dirX = Math.cos(angle);
+      dirY = Math.sin(angle);
+    } else {
+      dirX = dx / dist;
+      dirY = dy / dist;
+    }
+
+    const falloff = 1 / (1 + dist / 180);
+    const variation = 0.78 + (index % 5) * 0.11;
+    const impulse = baseImpulse * falloff * variation;
+
+    particle.vx = sanitizeFinite(particle.vx) + dirX * impulse;
+    particle.vy = sanitizeFinite(particle.vy) + dirY * impulse;
+  }
+
+  return particles;
+}
+
 export function stepParticles(
   particles: Particle[],
   pointer: PointerState,
   dt: number,
+  options?: StepOptions,
 ): Particle[] {
   if (!Number.isFinite(dt) || dt <= 0) {
     return particles;
   }
 
-  const clampedDt = Math.min(dt, MAX_STEP_DT);
-  const dampingFactor = Math.exp(-VELOCITY_DAMPING * clampedDt);
+  const rawSpeed = options?.speedMultiplier ?? 1;
+  const speedMultiplier = Number.isFinite(rawSpeed) ? Math.min(4, Math.max(0.2, rawSpeed)) : 1;
+  const totalSimDt = Math.min(dt, MAX_STEP_DT) * speedMultiplier;
+
+  // Sub-stepping keeps spring integration critically stable at higher speed multipliers.
+  const substeps = Math.max(1, Math.ceil(totalSimDt / MAX_SUBSTEP_DT));
+  const subDt = totalSimDt / substeps;
+  const dampingFactor = Math.exp(-VELOCITY_DAMPING * subDt);
+
   const hasActivePointer =
     pointer.active && Number.isFinite(pointer.x) && Number.isFinite(pointer.y);
   const pointerRadius =
@@ -178,46 +272,48 @@ export function stepParticles(
       : DEFAULT_POINTER_RADIUS;
   const pointerRadiusSq = pointerRadius * pointerRadius;
 
-  for (let index = 0; index < particles.length; index += 1) {
-    const particle = particles[index];
-    const tx = sanitizeFinite(particle.tx);
-    const ty = sanitizeFinite(particle.ty);
-    const x = sanitizeFinite(particle.x, tx);
-    const y = sanitizeFinite(particle.y, ty);
-    let vx = sanitizeFinite(particle.vx);
-    let vy = sanitizeFinite(particle.vy);
+  for (let step = 0; step < substeps; step += 1) {
+    for (let index = 0; index < particles.length; index += 1) {
+      const particle = particles[index];
+      const tx = sanitizeFinite(particle.tx);
+      const ty = sanitizeFinite(particle.ty);
+      const x = sanitizeFinite(particle.x, tx);
+      const y = sanitizeFinite(particle.y, ty);
+      let vx = sanitizeFinite(particle.vx);
+      let vy = sanitizeFinite(particle.vy);
 
-    let ax = (tx - x) * SPRING_STIFFNESS;
-    let ay = (ty - y) * SPRING_STIFFNESS;
+      let ax = (tx - x) * SPRING_STIFFNESS;
+      let ay = (ty - y) * SPRING_STIFFNESS;
 
-    if (hasActivePointer) {
-      const rx = x - pointer.x;
-      const ry = y - pointer.y;
-      const distSq = rx * rx + ry * ry;
+      if (hasActivePointer) {
+        const rx = x - pointer.x;
+        const ry = y - pointer.y;
+        const distSq = rx * rx + ry * ry;
 
-      if (distSq < pointerRadiusSq) {
-        if (distSq < 0.0001) {
-          const angle = index * GOLDEN_ANGLE;
-          ax += Math.cos(angle) * POINTER_REPULSION;
-          ay += Math.sin(angle) * POINTER_REPULSION;
-        } else {
-          const dist = Math.sqrt(distSq);
-          const strength = (1 - dist / pointerRadius) * POINTER_REPULSION;
-          ax += (rx / dist) * strength;
-          ay += (ry / dist) * strength;
+        if (distSq < pointerRadiusSq) {
+          if (distSq < 0.0001) {
+            const angle = index * GOLDEN_ANGLE;
+            ax += Math.cos(angle) * POINTER_REPULSION;
+            ay += Math.sin(angle) * POINTER_REPULSION;
+          } else {
+            const dist = Math.sqrt(distSq);
+            const strength = (1 - dist / pointerRadius) * POINTER_REPULSION;
+            ax += (rx / dist) * strength;
+            ay += (ry / dist) * strength;
+          }
         }
       }
+
+      vx = (vx + ax * subDt) * dampingFactor;
+      vy = (vy + ay * subDt) * dampingFactor;
+
+      particle.x = x + vx * subDt;
+      particle.y = y + vy * subDt;
+      particle.vx = vx;
+      particle.vy = vy;
+      particle.tx = tx;
+      particle.ty = ty;
     }
-
-    vx = (vx + ax * clampedDt) * dampingFactor;
-    vy = (vy + ay * clampedDt) * dampingFactor;
-
-    particle.x = x + vx * clampedDt;
-    particle.y = y + vy * clampedDt;
-    particle.vx = vx;
-    particle.vy = vy;
-    particle.tx = tx;
-    particle.ty = ty;
   }
 
   return particles;

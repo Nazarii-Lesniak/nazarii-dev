@@ -16,10 +16,6 @@ export interface CanvasLogoSpec {
   paths: readonly CanvasLogoPath[];
 }
 
-/**
- * Approved 5-logo vector catalog sampled into the Hero particle field and rendered
- * directly as crisp SVG under reduced-motion preferences.
- */
 export const CANVAS_LOGOS: readonly CanvasLogoSpec[] = [
   {
     id: 'typescript',
@@ -144,14 +140,19 @@ export const CANVAS_LOGOS: readonly CanvasLogoSpec[] = [
   },
 ] as const;
 
-/** Resolves a logo specification by identifier, defaulting to the first catalog entry. */
 export function getCanvasLogoById(id: CanvasLogoId): CanvasLogoSpec {
   return CANVAS_LOGOS.find((logo) => logo.id === id) ?? CANVAS_LOGOS[0];
 }
 
-/** Returns the next logo identifier in circular catalog order. */
 export function getNextCanvasLogoId(currentId: CanvasLogoId): CanvasLogoId {
   const currentIndex = CANVAS_LOGOS.findIndex((logo) => logo.id === currentId);
   const nextIndex = currentIndex === -1 ? 0 : (currentIndex + 1) % CANVAS_LOGOS.length;
   return CANVAS_LOGOS[nextIndex].id;
+}
+
+export function getPrevCanvasLogoId(currentId: CanvasLogoId): CanvasLogoId {
+  const currentIndex = CANVAS_LOGOS.findIndex((logo) => logo.id === currentId);
+  const prevIndex =
+    currentIndex === -1 ? 0 : (currentIndex - 1 + CANVAS_LOGOS.length) % CANVAS_LOGOS.length;
+  return CANVAS_LOGOS[prevIndex].id;
 }

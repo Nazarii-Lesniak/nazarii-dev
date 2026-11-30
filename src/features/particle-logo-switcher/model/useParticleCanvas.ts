@@ -5,9 +5,11 @@ import { type CanvasLogoId, getCanvasLogoById } from '@/entities/tech-stack';
 import {
   clampDevicePixelRatio,
   createParticleField,
+  explodeParticles,
   type Particle,
   type PointerState,
   reassignParticleTargets,
+  resizeParticleField,
   stepParticles,
 } from '@/shared/lib/particles';
 import {
@@ -17,7 +19,7 @@ import {
   sampleLogoTargets,
 } from './sampleLogoTargets';
 
-const PARTICLE_COUNT = 540;
+export const BASE_PARTICLE_COUNT = 540;
 
 interface UseParticleCanvasOptions {
   containerRef: RefObject<HTMLDivElement | null>;
@@ -25,29 +27,43 @@ interface UseParticleCanvasOptions {
   activeId: CanvasLogoId;
   isPaused: boolean;
   prefersReducedMotion: boolean;
+  pointerRadiusPx?: number;
+  speedMultiplier?: number;
+  particleCount?: number;
+  explosionStrength?: number;
 }
 
-/** Manages ResizeObserver, theme color sync, rAF physics loop, and off-screen pausing. */
 export function useParticleCanvas({
   containerRef,
   canvasRef,
   activeId,
   isPaused,
   prefersReducedMotion,
+  pointerRadiusPx = 88,
+  speedMultiplier = 1,
+  particleCount = BASE_PARTICLE_COUNT,
+  explosionStrength = 0.5,
 }: UseParticleCanvasOptions) {
   const particlesRef = useRef<Particle[]>([]);
   const sizeRef = useRef<{ width: number; height: number; dpr: number } | null>(null);
-  const pointerRef = useRef<PointerState>({ x: 0, y: 0, active: false });
+  const pointerRef = useRef<PointerState>({ x: 0, y: 0, active: false, radius: pointerRadiusPx });
   const colorsRef = useRef<CanvasThemeColors>(readCanvasThemeColors());
   const isPausedRef = useRef(isPaused);
   const isOffscreenRef = useRef(false);
   const isDocHiddenRef = useRef(false);
   const activeIdRef = useRef(activeId);
+  const speedRef = useRef(speedMultiplier);
+  const countRef = useRef(particleCount);
+  const explosionRef = useRef(explosionStrength);
   const rafIdRef = useRef<number | null>(null);
   const syncLoopRef = useRef<(() => void) | null>(null);
 
   isPausedRef.current = isPaused;
   activeIdRef.current = activeId;
+  pointerRef.current.radius = pointerRadiusPx;
+  speedRef.current = speedMultiplier;
+  countRef.current = particleCount;
+  explosionRef.current = explosionStrength;
 
   useEffect(() => {
     if (prefersReducedMotion) {
@@ -114,7 +130,9 @@ export function useParticleCanvas({
         }
         const dt = (now - lastTime) / 1000;
         lastTime = now;
-        stepParticles(particlesRef.current, pointerRef.current, dt);
+        stepParticles(particlesRef.current, pointerRef.current, dt, {
+          speedMultiplier: speedRef.current,
+        });
         drawFrame();
         rafIdRef.current = requestAnimationFrame(tick);
       };
@@ -141,11 +159,16 @@ export function useParticleCanvas({
       const ctx = canvas.getContext('2d');
       ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const targets = sampleLogoTargets(getCanvasLogoById(activeIdRef.current), width, height);
+      const targets = sampleLogoTargets(
+        getCanvasLogoById(activeIdRef.current),
+        width,
+        height,
+        Math.max(600, countRef.current),
+      );
       particlesRef.current =
         particlesRef.current.length > 0 && !isPausedRef.current
           ? reassignParticleTargets(particlesRef.current, targets)
-          : createParticleField(targets, PARTICLE_COUNT, { width, height });
+          : createParticleField(targets, countRef.current, { width, height });
 
       drawFrame();
       syncLoop();
@@ -233,17 +256,29 @@ export function useParticleCanvas({
     }
     const { width, height } = size;
 
-    const targets = sampleLogoTargets(getCanvasLogoById(activeId), width, height);
-    particlesRef.current =
-      particlesRef.current.length > 0 && !isPausedRef.current
-        ? reassignParticleTargets(particlesRef.current, targets)
-        : createParticleField(targets, PARTICLE_COUNT, { width, height });
+    const targets = sampleLogoTargets(
+      getCanvasLogoById(activeId),
+      width,
+      height,
+      Math.max(600, particleCount),
+    );
+
+    if (particlesRef.current.length === 0 || isPausedRef.current) {
+      particlesRef.current = createParticleField(targets, particleCount, { width, height });
+    } else if (particlesRef.current.length !== particleCount) {
+      particlesRef.current = resizeParticleField(particlesRef.current, targets, particleCount, {
+        width,
+        height,
+      });
+    } else {
+      particlesRef.current = reassignParticleTargets(particlesRef.current, targets);
+    }
 
     const ctx = canvasRef.current?.getContext('2d');
     if (ctx) {
       renderParticlesFrame(ctx, particlesRef.current, width, height, colorsRef.current);
     }
-  }, [activeId, canvasRef, prefersReducedMotion]);
+  }, [activeId, canvasRef, particleCount, prefersReducedMotion]);
 
   useEffect(() => {
     isPausedRef.current = isPaused;
@@ -256,6 +291,7 @@ export function useParticleCanvas({
       x: event.clientX - rect.left,
       y: event.clientY - rect.top,
       active: true,
+      radius: pointerRef.current.radius,
     };
   };
 
@@ -263,5 +299,19 @@ export function useParticleCanvas({
     pointerRef.current.active = false;
   };
 
-  return { handlePointerMove, handlePointerLeave };
+  const triggerExplosion = (clientX: number, clientY: number) => {
+    if (prefersReducedMotion || isPausedRef.current) {
+      return;
+    }
+    const canvas = canvasRef.current;
+    if (!canvas) {
+      return;
+    }
+    const rect = canvas.getBoundingClientRect();
+    const x = rect.width > 0 ? clientX - rect.left : rect.width * 0.5;
+    const y = rect.height > 0 ? clientY - rect.top : rect.height * 0.5;
+    explodeParticles(particlesRef.current, x, y, explosionRef.current);
+  };
+
+  return { handlePointerMove, handlePointerLeave, triggerExplosion };
 }

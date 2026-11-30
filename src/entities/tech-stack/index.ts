@@ -5,6 +5,7 @@ export {
   type CanvasLogoSpec,
   getCanvasLogoById,
   getNextCanvasLogoId,
+  getPrevCanvasLogoId,
 } from './model/canvasLogos';
 export {
   STACK_CATEGORIES,
