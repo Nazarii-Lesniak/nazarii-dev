@@ -12,7 +12,6 @@ export interface TechStackCategory {
   items: readonly TechStackItem[];
 }
 
-/** Discrete categorized technical stack rendered in the tabbed Tech Stack showcase. */
 export const STACK_CATEGORIES: readonly TechStackCategory[] = [
   {
     id: 'frontend',
