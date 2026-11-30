@@ -2,7 +2,6 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import type { ComponentProps } from 'react';
 import { cn } from '@/shared/lib/cn';
 
-/** Style variants for sharp 0px-radius, 1px-bordered buttons. */
 export const buttonVariants = cva(
   [
     'inline-flex items-center justify-center gap-2 rounded-none border',
@@ -26,10 +25,22 @@ export const buttonVariants = cva(
         md: 'min-h-10 px-4 py-2',
         icon: 'size-9 p-0',
       },
+      trace: {
+        true: 'hover-trace',
+        false: '',
+      },
     },
+    compoundVariants: [
+      {
+        variant: 'primary',
+        trace: true,
+        className: 'hover-trace-primary',
+      },
+    ],
     defaultVariants: {
       variant: 'outline',
       size: 'md',
+      trace: false,
     },
   },
 );
@@ -38,9 +49,19 @@ export interface ButtonProps
   extends ComponentProps<'button'>,
     VariantProps<typeof buttonVariants> {}
 
-/** Sharp architectural button primitive with accessible focus outline. */
-export function Button({ className, variant, size, type = 'button', ...props }: ButtonProps) {
+export function Button({
+  className,
+  variant,
+  size,
+  trace,
+  type = 'button',
+  ...props
+}: ButtonProps) {
   return (
-    <button type={type} className={cn(buttonVariants({ variant, size }), className)} {...props} />
+    <button
+      type={type}
+      className={cn(buttonVariants({ variant, size, trace }), className)}
+      {...props}
+    />
   );
 }

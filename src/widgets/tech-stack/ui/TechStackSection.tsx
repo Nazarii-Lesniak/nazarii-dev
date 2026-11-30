@@ -1,17 +1,27 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { type KeyboardEvent, useId, useRef, useState } from 'react';
+import { type KeyboardEvent, useEffect, useId, useRef, useState } from 'react';
 import { STACK_CATEGORIES, type TechStackCategoryId } from '@/entities/tech-stack';
 import { cn } from '@/shared/lib/cn';
+import { useSlidingIndicator } from '@/shared/lib/useSlidingIndicator';
 import { StackTile } from './StackTile';
 
-/** Accessible tabbed technical stack showcase with keyboard roving focus and SSR initial panel. */
 export function TechStackSection() {
   const t = useTranslations('stack');
   const baseId = useId();
   const [activeId, setActiveId] = useState<TechStackCategoryId>('frontend');
+  const tablistRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const [restingTab, setRestingTab] = useState<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    const activeIndex = STACK_CATEGORIES.findIndex((cat) => cat.id === activeId);
+    setRestingTab(tabRefs.current[activeIndex] ?? null);
+  }, [activeId]);
+
+  const { indicatorStyle, indicatorVisible, handleItemEnter, handleContainerLeave } =
+    useSlidingIndicator(tablistRef, restingTab);
 
   const selectTabAtIndex = (index: number, shouldFocus: boolean) => {
     const category = STACK_CATEGORIES[index];
@@ -45,7 +55,12 @@ export function TechStackSection() {
   };
 
   return (
-    <section id="stack" aria-labelledby="stack-heading" className="border-b border-hairline">
+    <section
+      id="stack"
+      tabIndex={-1}
+      aria-labelledby="stack-heading"
+      className="scroll-mt-20 border-b border-hairline outline-none"
+    >
       <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:py-20">
         <h2
           id="stack-heading"
@@ -58,10 +73,17 @@ export function TechStackSection() {
         </p>
 
         <div
+          ref={tablistRef}
           role="tablist"
           aria-labelledby="stack-heading"
-          className="mt-8 flex flex-nowrap overflow-x-auto border-b border-hairline"
+          onPointerLeave={handleContainerLeave}
+          className="relative mt-8 flex flex-nowrap overflow-x-auto border-b border-hairline"
         >
+          <span
+            aria-hidden="true"
+            style={indicatorStyle}
+            className="pointer-events-none absolute inset-y-0 left-0 border-b-2 border-accent bg-accent-tint transition-[transform,width,opacity] ease-out forced-colors:border-[Highlight]"
+          />
           {STACK_CATEGORIES.map((category, index) => {
             const isSelected = category.id === activeId;
             const tabId = `${baseId}-tab-${category.id}`;
@@ -79,13 +101,17 @@ export function TechStackSection() {
                 aria-controls={panelId}
                 tabIndex={isSelected ? 0 : -1}
                 onClick={() => selectTabAtIndex(index, false)}
+                onPointerEnter={(event) => handleItemEnter(event.currentTarget)}
+                onFocus={(event) => handleItemEnter(event.currentTarget)}
+                onBlur={handleContainerLeave}
                 onKeyDown={(event) => handleKeyDown(event, index)}
                 className={cn(
-                  'relative shrink-0 cursor-pointer rounded-none px-4 py-3 font-mono text-xs font-medium tracking-wider whitespace-nowrap uppercase select-none',
+                  'relative z-10 shrink-0 cursor-pointer rounded-none px-4 py-3 font-mono text-xs font-medium tracking-wider whitespace-nowrap uppercase select-none',
                   'text-muted transition-colors hover:text-ink',
                   'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent',
                   'aria-selected:text-accent forced-colors:aria-selected:text-[Highlight]',
-                  "aria-selected:after:absolute aria-selected:after:inset-x-0 aria-selected:after:bottom-0 aria-selected:after:border-b-2 aria-selected:after:border-accent aria-selected:after:content-[''] forced-colors:aria-selected:after:border-[Highlight]",
+                  !indicatorVisible &&
+                    "aria-selected:after:absolute aria-selected:after:inset-x-0 aria-selected:after:bottom-0 aria-selected:after:border-b-2 aria-selected:after:border-accent aria-selected:after:content-[''] forced-colors:aria-selected:after:border-[Highlight]",
                 )}
               >
                 {t(`tabs.${category.id}`)}
@@ -108,7 +134,13 @@ export function TechStackSection() {
               tabIndex={isSelected ? 0 : undefined}
               className="pt-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
-              <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+              <ul
+                key={isSelected ? `${category.id}-open` : `${category.id}-closed`}
+                className={cn(
+                  'grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5',
+                  isSelected && 'animate-page-reveal',
+                )}
+              >
                 {category.items.map((item) => (
                   <StackTile key={item.id} item={item} />
                 ))}

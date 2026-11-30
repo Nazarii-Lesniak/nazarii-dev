@@ -17,7 +17,7 @@ import {
 } from '../model/theme';
 
 const themeSegmentVariants = cva(
-  'inline-flex h-8 w-8 items-center justify-center rounded-none cursor-pointer select-none transition-colors focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent forced-colors:aria-pressed:outline-2 forced-colors:aria-pressed:outline-[Highlight]',
+  'inline-flex h-9 w-9 items-center justify-center rounded-none cursor-pointer select-none transition-colors focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent forced-colors:aria-pressed:outline-2 forced-colors:aria-pressed:outline-[Highlight]',
   {
     variants: {
       active: {
@@ -35,7 +35,6 @@ const THEME_OPTIONS = [
   { id: 'dark', Icon: Moon },
 ] as const;
 
-/** Inline 3-state segmented theme switcher (System / Light / Dark) with cross-tab and OS sync. */
 export function ThemeSwitcher() {
   const t = useTranslations('theme');
   const [preference, setPreference] = useState<ThemePreference | null>(null);

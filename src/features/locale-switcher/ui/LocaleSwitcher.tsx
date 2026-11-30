@@ -8,7 +8,7 @@ import { runWithViewTransition } from '@/shared/lib/viewTransition';
 
 const localeSegmentVariants = cva(
   [
-    'inline-flex h-8 w-10 items-center justify-center rounded-none cursor-pointer select-none',
+    'inline-flex h-9 w-11 items-center justify-center rounded-none cursor-pointer select-none',
     'font-mono text-xs font-medium tracking-wider uppercase transition-colors',
     'focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
     'forced-colors:aria-pressed:outline-2 forced-colors:aria-pressed:outline-[Highlight]',
@@ -24,7 +24,6 @@ const localeSegmentVariants = cva(
   },
 );
 
-/** Inline fixed-width segmented locale switcher (`UA | EN`) with zero layout shift. */
 export function LocaleSwitcher() {
   const locale = useLocale();
   const t = useTranslations('localeSwitcher');

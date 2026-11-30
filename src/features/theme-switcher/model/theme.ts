@@ -1,10 +1,7 @@
-/** Supported 3-state color theme preference. */
 export type ThemePreference = 'system' | 'light' | 'dark';
 
-/** LocalStorage key persisting an explicit user theme override. */
 export const THEME_STORAGE_KEY = 'theme-preference';
 
-/** Safely reads the stored theme override, defaulting to `'system'` on missing, invalid, or blocked storage. */
 export function readStoredTheme(): ThemePreference {
   if (typeof window === 'undefined') return 'system';
   try {
@@ -15,7 +12,6 @@ export function readStoredTheme(): ThemePreference {
   }
 }
 
-/** Safely persists an explicit override or clears storage when returning to `'system'`. */
 export function writeStoredTheme(pref: ThemePreference): void {
   if (typeof window === 'undefined') return;
   try {
@@ -29,7 +25,6 @@ export function writeStoredTheme(pref: ThemePreference): void {
   }
 }
 
-/** Returns whether the host OS currently prefers dark mode. */
 export function getSystemIsDark(): boolean {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
     return false;
@@ -37,7 +32,6 @@ export function getSystemIsDark(): boolean {
   return window.matchMedia('(prefers-color-scheme: dark)').matches;
 }
 
-/** Synchronizes root `.dark` class and `<meta name="color-scheme">` for the active preference. */
 export function applyThemeToDocument(pref: ThemePreference, systemIsDark: boolean): void {
   if (typeof document === 'undefined') return;
   const isDark = pref === 'dark' || (pref === 'system' && systemIsDark);
@@ -53,12 +47,11 @@ export function applyThemeToDocument(pref: ThemePreference, systemIsDark: boolea
   meta?.setAttribute('content', colorScheme);
 }
 
-/** Builds the synchronous zero-FOUC inline script placed immediately after `<meta name="color-scheme">`. */
+/** Must run synchronously immediately after `<meta name="color-scheme">` to prevent dark/light FOUC. */
 export function buildThemeInitScript(): string {
   return `(function(){try{var k='${THEME_STORAGE_KEY}',v=null;try{v=localStorage.getItem(k)}catch(e){}var p=v==='light'||v==='dark'?v:'system',s=!!(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches),d=p==='dark'||(p==='system'&&s);document.documentElement.classList.toggle('dark',d);var m=document.querySelector('meta[name="color-scheme"]');if(m)m.setAttribute('content',p==='system'?'light dark':p)}catch(e){}})();`;
 }
 
-/** Subscribes to OS color-scheme changes and cross-tab `storage` updates for theme synchronization. */
 export function subscribeToThemeChanges(handlers: {
   onMediaChange: (systemIsDark: boolean) => void;
   onStorageSync: (nextPref: ThemePreference, systemIsDark: boolean) => void;

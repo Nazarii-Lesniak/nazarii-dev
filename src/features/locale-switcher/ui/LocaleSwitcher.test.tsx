@@ -33,8 +33,8 @@ describe('LocaleSwitcher', () => {
 
     expect(uaBtn.getAttribute('aria-pressed')).toBe('true');
     expect(enBtn.getAttribute('aria-pressed')).toBe('false');
-    expect(uaBtn.className).toContain('w-10');
-    expect(enBtn.className).toContain('w-10');
+    expect(uaBtn.className).toContain('w-11');
+    expect(enBtn.className).toContain('w-11');
   });
 
   it('navigates to the target locale on the same pathname and skips current locale clicks', () => {
