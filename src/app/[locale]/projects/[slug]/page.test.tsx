@@ -7,7 +7,6 @@ const notFoundMock = vi.hoisted(() =>
     throw new Error('NEXT_NOT_FOUND');
   }),
 );
-const setRequestLocaleMock = vi.hoisted(() => vi.fn());
 
 vi.mock('next/navigation', () => ({
   notFound: notFoundMock,
@@ -24,7 +23,6 @@ vi.mock('next-intl/navigation', () => ({
 }));
 
 vi.mock('next-intl/server', () => ({
-  setRequestLocale: setRequestLocaleMock,
   getTranslations: vi.fn(async ({ locale }: { locale: 'uk' | 'en' }) => {
     const messages = locale === 'uk' ? ukMessages : enMessages;
     return (key: keyof typeof messages.meta) => messages.meta[key];
@@ -36,7 +34,6 @@ import ProjectDetailPage, { generateMetadata, generateStaticParams } from './pag
 describe('ProjectDetailPage route', () => {
   beforeEach(() => {
     notFoundMock.mockClear();
-    setRequestLocaleMock.mockClear();
   });
 
   it('generates static params exclusively for the 5 visible projects across both locales', () => {
@@ -70,11 +67,10 @@ describe('ProjectDetailPage route', () => {
     ).toEqual({});
   });
 
-  it('calls setRequestLocale and returns view props for valid slug, and invokes notFound() for invalid locale or unknown slug', async () => {
+  it('returns view props for valid slug and invokes notFound() for invalid locale or unknown slug', async () => {
     const element = await ProjectDetailPage({
       params: Promise.resolve({ locale: 'en', slug: 'chatter' }),
     });
-    expect(setRequestLocaleMock).toHaveBeenCalledWith('en');
     expect(element.props.project.slug).toBe('chatter');
     expect(element.props.prev).toBeNull();
     expect(element.props.next?.slug).toBe('advanced-react-phone-catalog');
@@ -101,11 +97,10 @@ describe('ProjectDetailPage route', () => {
           slug: 'hidden-experiment',
           order: 99,
           visible: false,
-          featured: false,
           year: '2026',
           stack: ['TypeScript'],
           links: { github: 'https://github.com/Nazarii-Lesniak/hidden-experiment' },
-          coverImage: '/projects/chatter/cover.svg',
+          coverImage: '/projects/chatter/cover.png',
           locales: {
             uk: {
               title: 'Прихований',

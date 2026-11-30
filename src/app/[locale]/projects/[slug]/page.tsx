@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { hasLocale } from 'next-intl';
-import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { getTranslations } from 'next-intl/server';
 import { getAdjacentProjects, getProjectBySlug, getVisibleProjects } from '@/entities/project';
 import { routing } from '@/shared/i18n';
 import { ProjectDetailView } from '@/views/project-detail';
@@ -10,7 +10,6 @@ interface ProjectDetailPageProps {
   params: Promise<{ locale: string; slug: string }>;
 }
 
-/** Generates static route parameters strictly for supported locales and visible projects. */
 export function generateStaticParams() {
   const visibleProjects = getVisibleProjects();
   return routing.locales.flatMap((locale) =>
@@ -18,7 +17,6 @@ export function generateStaticParams() {
   );
 }
 
-/** Generates localized metadata and OpenGraph tags for a visible project case study. */
 export async function generateMetadata({
   params,
 }: Pick<ProjectDetailPageProps, 'params'>): Promise<Metadata> {
@@ -53,14 +51,12 @@ export async function generateMetadata({
   };
 }
 
-/** Static localized project case-study route returning 404 for unknown or hidden slugs. */
 export default async function ProjectDetailPage({ params }: ProjectDetailPageProps) {
   const { locale, slug } = await params;
   if (!hasLocale(routing.locales, locale)) {
     notFound();
   }
 
-  setRequestLocale(locale);
   const project = getProjectBySlug(slug);
   if (!project) {
     notFound();

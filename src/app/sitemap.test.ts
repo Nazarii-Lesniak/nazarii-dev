@@ -59,11 +59,10 @@ describe('sitemap and robots metadata routes', () => {
           slug: 'visible-sample',
           order: 1,
           visible: true,
-          featured: false,
           year: '2026',
           stack: ['TypeScript'],
           links: { github: 'https://github.com/Nazarii-Lesniak/visible-sample' },
-          coverImage: '/projects/chatter/cover.svg',
+          coverImage: '/projects/chatter/cover.png',
           locales: {
             uk: {
               title: 'Видимий',
@@ -85,11 +84,10 @@ describe('sitemap and robots metadata routes', () => {
           slug: 'hidden-secret-project',
           order: 2,
           visible: false,
-          featured: false,
           year: '2026',
           stack: ['TypeScript'],
           links: { github: 'https://github.com/Nazarii-Lesniak/hidden-secret-project' },
-          coverImage: '/projects/chatter/cover.svg',
+          coverImage: '/projects/chatter/cover.png',
           locales: {
             uk: {
               title: 'Прихований',
