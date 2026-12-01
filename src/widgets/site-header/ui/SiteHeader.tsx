@@ -1,6 +1,5 @@
 'use client';
 
-import { Menu } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { type MouseEvent, useEffect, useId, useRef, useState } from 'react';
 import { LocaleSwitcher } from '@/features/locale-switcher';
@@ -11,6 +10,7 @@ import { scrollToSection } from '@/shared/lib/smoothScroll';
 import { useActiveSection } from '@/shared/lib/useActiveSection';
 import { useSlidingIndicator } from '@/shared/lib/useSlidingIndicator';
 import { Button } from '@/shared/ui';
+import { AnimatedMenuIcon } from './AnimatedMenuIcon';
 import { MobileNavDrawer, type MobileNavItem } from './MobileNavDrawer';
 
 const NAV_ROUTES = [
@@ -122,7 +122,7 @@ export function SiteHeader() {
             aria-label={drawerOpen ? t('menuClose') : t('menuOpen')}
             onClick={() => setDrawerOpen((prev) => !prev)}
           >
-            <Menu className="size-4" aria-hidden="true" />
+            <AnimatedMenuIcon open={drawerOpen} />
           </Button>
         </div>
       </div>

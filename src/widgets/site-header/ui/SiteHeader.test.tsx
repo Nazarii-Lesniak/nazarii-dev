@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -141,14 +141,24 @@ describe('SiteHeader & MobileNavDrawer', () => {
     );
 
     const openBtn = screen.getByRole('button', { name: enMessages.nav.menuOpen });
+    expect(openBtn.getAttribute('aria-expanded')).toBe('false');
+    expect(openBtn.querySelector('[data-open="false"]')).toBeTruthy();
+
     fireEvent.click(openBtn);
+    expect(openBtn.getAttribute('aria-expanded')).toBe('true');
+    expect(openBtn.querySelector('[data-open="true"]')).toBeTruthy();
 
     const dialog = screen.getByRole('dialog');
     expect(dialog.hasAttribute('open')).toBe(true);
     expect(screen.getByRole('navigation', { name: enMessages.nav.mobileNavAria })).toBeTruthy();
 
+    const closeBtn = within(dialog).getByRole('button', { name: enMessages.nav.menuClose });
+    expect(closeBtn.querySelector('[data-open="true"]')).toBeTruthy();
+
     fireEvent.keyDown(dialog, { key: 'Escape' });
     expect(dialog.hasAttribute('open')).toBe(false);
+    expect(openBtn.getAttribute('aria-expanded')).toBe('false');
+    expect(openBtn.querySelector('[data-open="false"]')).toBeTruthy();
     expect(document.activeElement).toBe(openBtn);
   });
 
