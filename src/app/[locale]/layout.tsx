@@ -1,6 +1,7 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Inter, JetBrains_Mono } from 'next/font/google';
 import { notFound } from 'next/navigation';
+import Script from 'next/script';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
@@ -30,6 +31,13 @@ interface LocaleLayoutProps {
   params: Promise<{ locale: string }>;
 }
 
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f1f3f6' },
+    { media: '(prefers-color-scheme: dark)', color: '#05070d' },
+  ],
+};
+
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
@@ -47,6 +55,46 @@ export async function generateMetadata({
     metadataBase: new URL(PROFILE.siteUrl),
     title: t('siteTitle'),
     description: t('siteDescription'),
+    icons: {
+      icon: [
+        {
+          url: '/icons/favicon-light.svg',
+          type: 'image/svg+xml',
+          media: '(prefers-color-scheme: light)',
+        },
+        {
+          url: '/icons/favicon-dark.svg',
+          type: 'image/svg+xml',
+          media: '(prefers-color-scheme: dark)',
+        },
+        {
+          url: '/icons/favicon-light-32x32.png',
+          sizes: '32x32',
+          type: 'image/png',
+          media: '(prefers-color-scheme: light)',
+        },
+        {
+          url: '/icons/favicon-dark-32x32.png',
+          sizes: '32x32',
+          type: 'image/png',
+          media: '(prefers-color-scheme: dark)',
+        },
+        {
+          url: '/icons/favicon-light-16x16.png',
+          sizes: '16x16',
+          type: 'image/png',
+          media: '(prefers-color-scheme: light)',
+        },
+        {
+          url: '/icons/favicon-dark-16x16.png',
+          sizes: '16x16',
+          type: 'image/png',
+          media: '(prefers-color-scheme: dark)',
+        },
+      ],
+      shortcut: '/favicon.ico',
+      apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+    },
   };
 }
 
@@ -67,10 +115,11 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
     >
       <head>
         <meta name="color-scheme" content="light dark" suppressHydrationWarning />
-        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: Static zero-FOUC theme init script without user input */}
-        <script dangerouslySetInnerHTML={{ __html: buildThemeInitScript() }} />
       </head>
       <body className="relative flex min-h-dvh flex-col font-sans antialiased">
+        <Script id="theme-init" strategy="beforeInteractive">
+          {buildThemeInitScript()}
+        </Script>
         <AmbientGlow />
         <NextIntlClientProvider messages={messages}>
           <SiteHeader />
