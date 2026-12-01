@@ -18,16 +18,17 @@ pnpm typecheck     # Run TypeScript type checking (tsc --noEmit)
 pnpm build         # Generate production SSG/App Router build
 ```
 
-CI (`.github/workflows/ci.yml`) runs `biome check`, `typecheck`, `lint:fsd`, `test`, and `build` on every push and pull request.
+CI (`.github/workflows/ci.yml`) runs `biome check`, `typecheck`, `lint:fsd`, `test`, and `build` on every push and pull request. Pull requests follow `.github/pull_request_template.md`.
 
 ---
 
 ## Architecture Overview
 
 - **Framework:** Next.js 16 App Router (SSG), React 19, TypeScript (strict), Tailwind CSS v4 (`--radius: 0px`, `@custom-variant dark`).
+- **Themes, Icons & Manifest:** `src/app/[locale]/layout.tsx` initializes theme and light/dark favicons before paint via `next/script` (`strategy="beforeInteractive"`) and exposes `metadata.icons` + `viewport.themeColor`; `src/app/manifest.ts` serves `/manifest.webmanifest` backed by `public/icons/` (`favicon-light.*`, `favicon-dark.*`, `apple-touch-icon.png`, `icon-192x192.png`, `icon-512x512.png`, `icon-maskable-512x512.png`) and `public/favicon.ico`.
 - **Localization (`next-intl` v4 + `next/root-params`):** Routes under `src/app/[locale]/` (`uk` default, `en` secondary). `src/shared/i18n/request.ts` reads the active `[locale]` segment via `next/root-params` so pages remain statically prerendered without `setRequestLocale`. `src/proxy.ts` handles locale detection and routing.
 - **Feature-Sliced Design (FSD):**
-  - `src/app/` — Next.js routes, `template.tsx` (keyed bottom-to-top reveal), `globals.css`, `robots.ts`, `sitemap.ts`
+  - `src/app/` — Next.js routes, `manifest.ts`, `template.tsx` (keyed bottom-to-top reveal), `globals.css`, `robots.ts`, `sitemap.ts`
   - `src/views/` — Page-level compositions (`HomeView`, `ProjectDetailView`)
   - `src/widgets/` — Independent page sections (`site-header`, `hero`, `projects-showcase`, `project-detail`, `tech-stack`, `contact-section`, `site-footer`)
   - `src/features/` — User interactions (`theme-switcher`, `locale-switcher`, `copy-email`, `particle-logo-switcher`)
