@@ -44,20 +44,19 @@ describe('BuildsTicker & HeroSection', () => {
     window.matchMedia = originalMatchMedia;
   });
 
-  it('rotates capability items when active and freezes when paused or reduced-motion is active', async () => {
+  it('types capability items character-by-character and freezes when paused or reduced-motion', async () => {
     const { rerender } = render(
       <NextIntlClientProvider locale="en" messages={enMessages}>
         <BuildsTicker isPaused={false} />
       </NextIntlClientProvider>,
     );
 
-    expect(screen.getByText(enMessages.hero.buildsItems[0])).toBeTruthy();
-
+    const firstWord = enMessages.hero.buildsItems[0];
     act(() => {
-      vi.advanceTimersByTime(2600);
+      vi.advanceTimersByTime(firstWord.length * 65);
     });
     await waitFor(() => {
-      expect(screen.getByText(enMessages.hero.buildsItems[1])).toBeTruthy();
+      expect(screen.getByText(firstWord)).toBeTruthy();
     });
 
     rerender(
@@ -67,9 +66,9 @@ describe('BuildsTicker & HeroSection', () => {
     );
 
     act(() => {
-      vi.advanceTimersByTime(5200);
+      vi.advanceTimersByTime(4000);
     });
-    expect(screen.getByText(enMessages.hero.buildsItems[1])).toBeTruthy();
+    expect(screen.getByText(firstWord)).toBeTruthy();
 
     cleanup();
     mockMatchMedia(true);
@@ -80,17 +79,20 @@ describe('BuildsTicker & HeroSection', () => {
     );
 
     act(() => {
-      vi.advanceTimersByTime(5200);
+      vi.advanceTimersByTime(4000);
     });
-    expect(screen.getByText(enMessages.hero.buildsItems[0])).toBeTruthy();
+    expect(screen.getByText(firstWord)).toBeTruthy();
   });
 
-  it('renders HeroSection without photos/badges/prefixes and toggles Pause/Play without aria-pressed', () => {
+  it('renders full-viewport HeroSection with View projects, Socials link to #contact, Preview CV + download icon, arrow logo switching, and 4 sliders', () => {
     const { container } = render(
       <NextIntlClientProvider locale="en" messages={enMessages}>
         <HeroSection />
       </NextIntlClientProvider>,
     );
+
+    const section = container.querySelector('section');
+    expect(section?.className).toContain('min-h-[calc(100dvh-4rem)]');
 
     expect(screen.getByRole('heading', { level: 1, name: enMessages.hero.name })).toBeTruthy();
     expect(screen.getByText(enMessages.hero.role)).toBeTruthy();
@@ -99,34 +101,27 @@ describe('BuildsTicker & HeroSection', () => {
     expect(container.querySelector('img')).toBeNull();
     expect(screen.queryByText(/open to work|available/i)).toBeNull();
     expect(screen.queryByText(/01\s*\//)).toBeNull();
+    expect(screen.queryByText(/pause motion/i)).toBeNull();
 
     const projectsLink = screen.getByRole('link', { name: enMessages.hero.viewProjects });
     expect(projectsLink.getAttribute('href')).toBe('/#projects');
 
-    const cvLink = screen.getByRole('link', { name: enMessages.hero.downloadCv });
-    expect(cvLink.getAttribute('href')).toBe(PROFILE.cvPath);
+    const socialsLink = screen.getByRole('link', { name: enMessages.hero.socialsLabel });
+    expect(socialsLink.getAttribute('href')).toBe('/#contact');
 
-    expect(
-      screen.getByRole('link', { name: enMessages.hero.githubAria }).getAttribute('href'),
-    ).toBe(PROFILE.githubUrl);
-    expect(
-      screen.getByRole('link', { name: enMessages.hero.linkedinAria }).getAttribute('href'),
-    ).toBe(PROFILE.linkedinUrl);
-    expect(
-      screen.getByRole('link', { name: enMessages.hero.telegramAria }).getAttribute('href'),
-    ).toBe(PROFILE.telegramUrl);
+    const previewCv = screen.getByRole('link', { name: enMessages.hero.previewCv });
+    expect(previewCv.getAttribute('href')).toBe(PROFILE.cvPath);
+    expect(previewCv.getAttribute('target')).toBe('_blank');
 
-    const pauseBtn = screen.getByRole('button', { name: enMessages.hero.pauseMotion });
-    expect(pauseBtn.hasAttribute('aria-pressed')).toBe(false);
+    const downloadCv = screen.getByRole('link', { name: enMessages.hero.downloadCvAria });
+    expect(downloadCv.getAttribute('href')).toBe(PROFILE.cvPath);
+    expect(downloadCv.getAttribute('download')).toBe(PROFILE.cvFileName);
 
-    fireEvent.click(pauseBtn);
-
-    const resumeBtn = screen.getByRole('button', { name: enMessages.hero.resumeMotion });
-    expect(resumeBtn.hasAttribute('aria-pressed')).toBe(false);
-
-    fireEvent.click(screen.getByRole('button', { name: 'Tailwind' }));
-    expect(screen.getByText('Tailwind CSS')).toBeTruthy();
-    expect(screen.getByRole('group', { name: enMessages.hero.logoSelectorAria })).toBeTruthy();
-    expect(screen.getByText(enMessages.hero.canvasCycleHint)).toBeTruthy();
+    expect(screen.getByText('TypeScript')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: enMessages.hero.canvasNextAria }));
+    expect(screen.getByText('React')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: enMessages.hero.canvasPrevAria }));
+    expect(screen.getByText('TypeScript')).toBeTruthy();
+    expect(screen.getByLabelText(enMessages.hero.sliderRadius)).toBeTruthy();
   });
 });

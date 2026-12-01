@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 import {
   clampDevicePixelRatio,
   createParticleField,
+  explodeParticles,
   type Point2D,
   reassignParticleTargets,
+  resizeParticleField,
   stepParticles,
 } from './engine';
 
@@ -169,5 +171,64 @@ describe('stepParticles', () => {
       expect(Math.abs(particle.x)).toBeLessThan(500);
       expect(Math.abs(particle.y)).toBeLessThan(500);
     }
+  });
+
+  it('scales spring convergence cleanly with speedMultiplier without instability', () => {
+    const slow = createParticleField([{ x: 100, y: 100 }], 1).map((p) => ({
+      ...p,
+      x: 200,
+      y: 100,
+      tx: 100,
+      ty: 100,
+      vx: 0,
+      vy: 0,
+    }));
+    const fast = slow.map((p) => ({ ...p }));
+
+    for (let i = 0; i < 10; i += 1) {
+      stepParticles(slow, { x: 0, y: 0, active: false }, 1 / 60, { speedMultiplier: 0.4 });
+      stepParticles(fast, { x: 0, y: 0, active: false }, 1 / 60, { speedMultiplier: 3 });
+    }
+
+    expect(Math.abs(fast[0].x - 100)).toBeLessThan(Math.abs(slow[0].x - 100));
+    expect(Number.isFinite(fast[0].x)).toBe(true);
+  });
+});
+
+describe('explodeParticles & resizeParticleField', () => {
+  it('applies radial outward velocity impulse from click coordinates', () => {
+    const particles = createParticleField([{ x: 150, y: 100 }], 2).map((p, index) => ({
+      ...p,
+      x: 150 + index * 20,
+      y: 100,
+      vx: 0,
+      vy: 0,
+    }));
+
+    explodeParticles(particles, 100, 100, 0.8);
+    expect(particles[0].vx).toBeGreaterThan(100);
+    expect(particles[1].vx).toBeGreaterThan(100);
+    expect(particles[0].vx).toBeGreaterThan(particles[1].vx * 0.7);
+  });
+
+  it('grows and shrinks particle fields up to 10x while preserving existing particle positions', () => {
+    const targets: Point2D[] = Array.from({ length: 100 }, (_, i) => ({
+      x: 20 + i,
+      y: 40 + i,
+      tone: 'accent',
+    }));
+    const base = createParticleField(targets, 540).map((p, idx) => ({
+      ...p,
+      x: 300 + idx * 0.1,
+    }));
+
+    const expanded = resizeParticleField(base, targets, 5400);
+    expect(expanded).toHaveLength(5400);
+    expect(expanded[0].x).toBe(base[0].x);
+    expect(expanded[539].x).toBe(base[539].x);
+
+    const shrunk = resizeParticleField(expanded, targets, 540);
+    expect(shrunk).toHaveLength(540);
+    expect(shrunk[0].x).toBe(base[0].x);
   });
 });

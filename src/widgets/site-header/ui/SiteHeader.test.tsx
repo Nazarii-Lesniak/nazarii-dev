@@ -1,8 +1,7 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { PROFILE } from '@/shared/config';
 import enMessages from '../../../../messages/en.json';
 import { SiteHeader } from './SiteHeader';
 
@@ -39,7 +38,13 @@ describe('SiteHeader & MobileNavDrawer', () => {
     window.matchMedia = originalMatchMedia;
   });
 
-  it('renders skip link, wordmark, anchor links, and CV link', () => {
+  it('renders skip link, NL.dev wordmark, anchor links without CV button, and smooth-scrolls when section exists', () => {
+    const scrollIntoViewMock = vi.fn();
+    const targetSection = document.createElement('section');
+    targetSection.id = 'projects';
+    targetSection.scrollIntoView = scrollIntoViewMock;
+    document.body.appendChild(targetSection);
+
     render(
       <NextIntlClientProvider locale="en" messages={enMessages}>
         <SiteHeader />
@@ -49,15 +54,83 @@ describe('SiteHeader & MobileNavDrawer', () => {
     const skip = screen.getByRole('link', { name: enMessages.nav.skipToContent });
     expect(skip.getAttribute('href')).toBe('#main-content');
 
+    const homeLink = screen.getByRole('link', { name: enMessages.nav.homeAria });
+    expect(homeLink.textContent).toBe('NL.dev');
+    expect(screen.queryByText('Nazarii Lesniak')).toBeNull();
+    expect(screen.queryByRole('link', { name: /^CV$/i })).toBeNull();
+
     const primaryNav = screen.getByRole('navigation', { name: enMessages.nav.primaryNavAria });
     expect(primaryNav).toBeTruthy();
 
     const projectsLink = screen.getByRole('link', { name: enMessages.nav.projects });
     expect(projectsLink.getAttribute('href')).toBe('/#projects');
 
-    const cvLink = screen.getByRole('link', { name: enMessages.nav.cv });
-    expect(cvLink.getAttribute('href')).toBe(PROFILE.cvPath);
-    expect(cvLink.getAttribute('target')).toBe('_blank');
+    fireEvent.click(projectsLink);
+    expect(scrollIntoViewMock).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' });
+    targetSection.remove();
+  });
+
+  it('tracks active section via scrollspy and clears active state above first section', () => {
+    let projectsTop = 500;
+    let stackTop = 1200;
+    let contactTop = 1900;
+
+    const projectsEl = document.createElement('section');
+    projectsEl.id = 'projects';
+    projectsEl.getBoundingClientRect = () => ({ top: projectsTop }) as DOMRect;
+
+    const stackEl = document.createElement('section');
+    stackEl.id = 'stack';
+    stackEl.getBoundingClientRect = () => ({ top: stackTop }) as DOMRect;
+
+    const contactEl = document.createElement('section');
+    contactEl.id = 'contact';
+    contactEl.getBoundingClientRect = () => ({ top: contactTop }) as DOMRect;
+
+    document.body.append(projectsEl, stackEl, contactEl);
+
+    render(
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <SiteHeader />
+      </NextIntlClientProvider>,
+    );
+
+    const projectsLink = screen.getByRole('link', { name: enMessages.nav.projects });
+    const stackLink = screen.getByRole('link', { name: enMessages.nav.stack });
+    const contactLink = screen.getByRole('link', { name: enMessages.nav.contact });
+
+    expect(projectsLink.getAttribute('aria-current')).toBeNull();
+
+    act(() => {
+      projectsTop = 100;
+      stackTop = 700;
+      window.dispatchEvent(new Event('scroll'));
+    });
+    expect(projectsLink.getAttribute('aria-current')).toBe('location');
+    expect(stackLink.getAttribute('aria-current')).toBeNull();
+
+    act(() => {
+      projectsTop = -500;
+      stackTop = 120;
+      contactTop = 800;
+      window.dispatchEvent(new Event('scroll'));
+    });
+    expect(projectsLink.getAttribute('aria-current')).toBeNull();
+    expect(stackLink.getAttribute('aria-current')).toBe('location');
+
+    act(() => {
+      projectsTop = 500;
+      stackTop = 1200;
+      contactTop = 1900;
+      window.dispatchEvent(new Event('scroll'));
+    });
+    expect(projectsLink.getAttribute('aria-current')).toBeNull();
+    expect(stackLink.getAttribute('aria-current')).toBeNull();
+    expect(contactLink.getAttribute('aria-current')).toBeNull();
+
+    projectsEl.remove();
+    stackEl.remove();
+    contactEl.remove();
   });
 
   it('opens mobile drawer, closes on Escape, and returns focus to the trigger button', () => {

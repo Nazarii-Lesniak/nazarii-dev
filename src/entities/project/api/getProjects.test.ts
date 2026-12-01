@@ -19,14 +19,13 @@ function makeValidProject(overrides: Partial<Project> = {}): Project {
     slug: 'sample-project',
     order: 1,
     visible: true,
-    featured: false,
     year: '2026',
     stack: ['TypeScript'],
     links: {
       github: 'https://github.com/Nazarii-Lesniak/sample-project',
       demo: 'https://example.com/sample-project',
     },
-    coverImage: '/projects/chatter/cover.svg',
+    coverImage: '/projects/chatter/cover.png',
     locales: {
       uk: {
         title: 'Тестовий проєкт',
@@ -64,7 +63,6 @@ describe('project entity schema and loader', () => {
     const first = projects[0];
     expect(first?.slug).toBe('chatter');
     expect(first?.order).toBe(1);
-    expect(first?.featured).toBe(true);
     expect(first?.coldStartNote).toBe(true);
 
     const serialized = JSON.stringify(projects).toLowerCase();

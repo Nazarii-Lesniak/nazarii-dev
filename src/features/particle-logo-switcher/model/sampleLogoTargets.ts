@@ -11,7 +11,6 @@ const DEFAULT_COLORS: CanvasThemeColors = {
   ink: '#0b0f19',
 };
 
-/** Reads current CSS theme colors so canvas particles immediately match Light/Dark mode. */
 export function readCanvasThemeColors(): CanvasThemeColors {
   if (typeof document === 'undefined' || typeof getComputedStyle !== 'function') {
     return DEFAULT_COLORS;
@@ -30,10 +29,6 @@ export function readCanvasThemeColors(): CanvasThemeColors {
   return { accent, ink };
 }
 
-/**
- * Rasterizes vector paths of a tech logo onto a temporary offscreen canvas and extracts
- * evenly distributed particle target points scaled within `(width, height)`.
- */
 export function sampleLogoTargets(
   logo: CanvasLogoSpec,
   width: number,
@@ -92,7 +87,8 @@ export function sampleLogoTargets(
   ctx.restore();
 
   const imageData = ctx.getImageData(0, 0, w, h).data;
-  const stride = Math.max(3, Math.floor(Math.min(w, h) / 56));
+  const baseStride = Math.max(3, Math.floor(Math.min(w, h) / 56));
+  const stride = maxPoints > 1800 ? 1 : maxPoints > 900 ? 2 : baseStride;
   const sampled: Point2D[] = [];
 
   for (let y = 0; y < h; y += stride) {
@@ -118,7 +114,6 @@ export function sampleLogoTargets(
   });
 }
 
-/** Draws all particles onto the 2D context grouped by tone for minimal state switches. */
 export function renderParticlesFrame(
   ctx: CanvasRenderingContext2D,
   particles: readonly Particle[],
@@ -132,14 +127,21 @@ export function renderParticlesFrame(
 
   ctx.clearRect(0, 0, width, height);
 
+  // Batch by tone and skip per-particle globalAlpha updates when dense to sustain 60fps up to 5400 particles.
+  const isDense = particles.length > 1000;
   for (const tone of ['accent', 'ink'] as const) {
     ctx.fillStyle = tone === 'accent' ? colors.accent : colors.ink;
+    if (isDense) {
+      ctx.globalAlpha = 0.85;
+    }
     for (let index = 0; index < particles.length; index += 1) {
       const particle = particles[index];
       if (particle.tone !== tone) {
         continue;
       }
-      ctx.globalAlpha = particle.alpha;
+      if (!isDense) {
+        ctx.globalAlpha = particle.alpha;
+      }
       const half = particle.size * 0.5;
       ctx.fillRect(particle.x - half, particle.y - half, particle.size, particle.size);
     }

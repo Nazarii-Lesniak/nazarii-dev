@@ -1,17 +1,31 @@
+'use client';
+
 import type { TechStackItem } from '@/entities/tech-stack';
+import { useCardTilt } from '@/shared/lib/useCardTilt';
 
 export interface StackTileProps {
   item: TechStackItem;
 }
 
-/** Sharp 0px-radius 1px-bordered technology tile with monochrome monogram badge. */
 export function StackTile({ item }: StackTileProps) {
+  const { ref, handlePointerMove, resetTilt } = useCardTilt<HTMLLIElement>(6, 600);
+
   return (
-    <li className="group flex flex-col items-start gap-3 rounded-none border border-hairline bg-surface p-4 transition-transform duration-150 hover:-translate-y-0.5 hover:border-accent hover:bg-surface-hover active:translate-y-px motion-reduce:transform-none motion-reduce:transition-none">
-      <div className="flex size-9 items-center justify-center rounded-none border border-hairline bg-canvas font-mono text-xs font-semibold tracking-wider text-ink uppercase group-hover:border-accent group-hover:bg-accent-tint group-hover:text-accent group-hover:shadow-[0_0_16px_var(--palette-accent-tint)]">
+    <li
+      ref={ref}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={resetTilt}
+      onPointerCancel={resetTilt}
+      className="group relative flex flex-col items-start gap-3 overflow-hidden rounded-none border border-hairline bg-surface p-4 transition-[transform,border-color,background-color] duration-150 ease-out will-change-transform hover:border-accent hover:bg-surface-hover motion-reduce:transform-none motion-reduce:transition-none"
+    >
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -translate-x-[135%] skew-x-[-24deg] bg-gradient-to-r from-transparent via-ink/10 to-transparent transition-transform duration-500 ease-out group-hover:translate-x-[135%] motion-reduce:hidden dark:via-white/15"
+      />
+      <div className="relative flex size-9 items-center justify-center rounded-none border border-hairline bg-canvas font-mono text-xs font-semibold tracking-wider text-ink uppercase transition-colors group-hover:border-accent group-hover:text-accent">
         {item.monogram}
       </div>
-      <div className="flex flex-col gap-1">
+      <div className="relative flex flex-col gap-1">
         <span className="font-mono text-xs font-medium tracking-wider text-ink uppercase">
           {item.name}
         </span>

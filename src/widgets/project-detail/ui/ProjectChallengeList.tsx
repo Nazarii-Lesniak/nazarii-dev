@@ -5,7 +5,6 @@ export interface ProjectChallengeListProps {
   challenges: readonly ProjectChallenge[];
 }
 
-/** Structured Problem -> Solution engineering challenge cards with 1px sharp borders. */
 export function ProjectChallengeList({ challenges }: ProjectChallengeListProps) {
   const t = useTranslations('projects');
 

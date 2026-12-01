@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { CANVAS_LOGOS, getCanvasLogoById, getNextCanvasLogoId } from './canvasLogos';
+import {
+  CANVAS_LOGOS,
+  getCanvasLogoById,
+  getNextCanvasLogoId,
+  getPrevCanvasLogoId,
+} from './canvasLogos';
 
 describe('CANVAS_LOGOS catalog', () => {
   it('contains exactly the 5 approved logos with valid vector definitions and no postgresql', () => {
@@ -23,5 +28,7 @@ describe('CANVAS_LOGOS catalog', () => {
     expect(getCanvasLogoById('react').label).toBe('React');
     expect(getNextCanvasLogoId('typescript')).toBe('react');
     expect(getNextCanvasLogoId('tailwind')).toBe('typescript');
+    expect(getPrevCanvasLogoId('typescript')).toBe('tailwind');
+    expect(getPrevCanvasLogoId('react')).toBe('typescript');
   });
 });

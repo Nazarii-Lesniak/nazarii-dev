@@ -2,12 +2,13 @@ import type { Metadata } from 'next';
 import { Inter, JetBrains_Mono } from 'next/font/google';
 import { notFound } from 'next/navigation';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
-import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
+import { getMessages, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { buildThemeInitScript } from '@/features/theme-switcher';
 import { PROFILE } from '@/shared/config';
 import { routing } from '@/shared/i18n';
 import { cn } from '@/shared/lib/cn';
+import { AmbientGlow } from '@/shared/ui';
 import { SiteFooter } from '@/widgets/site-footer';
 import { SiteHeader } from '@/widgets/site-header';
 import '../globals.css';
@@ -29,12 +30,10 @@ interface LocaleLayoutProps {
   params: Promise<{ locale: string }>;
 }
 
-/** Generates static route parameters for all supported locales. */
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
-/** Produces localized metadata for the portfolio layout. */
 export async function generateMetadata({
   params,
 }: Pick<LocaleLayoutProps, 'params'>): Promise<Metadata> {
@@ -51,14 +50,12 @@ export async function generateMetadata({
   };
 }
 
-/** Root localized shell with fonts, zero-FOUC theme initialization, and semantic landmarks. */
 export default async function LocaleLayout({ children, params }: LocaleLayoutProps) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) {
     notFound();
   }
 
-  setRequestLocale(locale);
   const messages = await getMessages();
   const currentYear = new Date().getFullYear();
 
@@ -73,7 +70,8 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
         {/* biome-ignore lint/security/noDangerouslySetInnerHtml: Static zero-FOUC theme init script without user input */}
         <script dangerouslySetInnerHTML={{ __html: buildThemeInitScript() }} />
       </head>
-      <body className="flex min-h-dvh flex-col font-sans antialiased">
+      <body className="relative flex min-h-dvh flex-col font-sans antialiased">
+        <AmbientGlow />
         <NextIntlClientProvider messages={messages}>
           <SiteHeader />
           <main id="main-content" className="flex-1">

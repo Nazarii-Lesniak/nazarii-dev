@@ -9,7 +9,7 @@ interface UseModalDialogOptions {
   returnFocusRef: RefObject<HTMLElement | null>;
 }
 
-/** Synchronizes native `<dialog>` open state (with jsdom fallback), backdrop click, Escape, and focus return. */
+// Attribute fallback is required in environments like jsdom where HTMLDialogElement.showModal is absent.
 export function useModalDialog({
   open,
   onClose,

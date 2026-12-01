@@ -5,7 +5,6 @@ import { useTranslations } from 'next-intl';
 import { Link } from '@/shared/i18n';
 import { buttonVariants } from '@/shared/ui';
 
-/** Localized 404 page styled with sharp 0px-radius geometry and 1px hairline border. */
 export default function NotFoundPage() {
   const t = useTranslations('notFound');
 

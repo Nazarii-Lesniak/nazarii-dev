@@ -2,8 +2,15 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import enMessages from '../../../../messages/en.json';
-import { LogoSelectorBar } from './LogoSelectorBar';
+import { type CanvasConfig, CanvasControls } from './CanvasControls';
 import { ParticleLogoCanvas } from './ParticleLogoCanvas';
+
+const DEFAULT_CONFIG: CanvasConfig = {
+  radiusPct: 75,
+  speedPct: 31,
+  particleScale: 1,
+  explosionPct: 50,
+};
 
 function mockMatchMedia(reducedMotion = false) {
   window.matchMedia = vi.fn((query: string) => ({
@@ -38,15 +45,25 @@ function installCanvasStageMocks() {
   return { rafMock, cancelRafMock };
 }
 
-function renderCanvas(activeId: 'typescript' | 'nodejs' = 'typescript', onCycle = vi.fn()) {
+function renderCanvas(
+  activeId: 'typescript' | 'nodejs' = 'typescript',
+  onPrev = vi.fn(),
+  onNext = vi.fn(),
+) {
   return render(
     <NextIntlClientProvider locale="en" messages={enMessages}>
-      <ParticleLogoCanvas activeId={activeId} onCycle={onCycle} isPaused={false} />
+      <ParticleLogoCanvas
+        activeId={activeId}
+        onPrev={onPrev}
+        onNext={onNext}
+        isPaused={false}
+        config={DEFAULT_CONFIG}
+      />
     </NextIntlClientProvider>,
   );
 }
 
-describe('ParticleLogoCanvas & LogoSelectorBar', () => {
+describe('ParticleLogoCanvas & CanvasControls', () => {
   const originals = {
     matchMedia: window.matchMedia,
     raf: window.requestAnimationFrame,
@@ -68,39 +85,51 @@ describe('ParticleLogoCanvas & LogoSelectorBar', () => {
     window.IntersectionObserver = originals.io;
   });
 
-  it('renders only the 5 approved logos in LogoSelectorBar with aria-pressed state', () => {
-    const onSelect = vi.fn();
+  it('renders 4 accessible range sliders with specified min/max/default values', () => {
+    const onChange = vi.fn();
     render(
       <NextIntlClientProvider locale="en" messages={enMessages}>
-        <LogoSelectorBar activeId="react" onSelect={onSelect} />
+        <CanvasControls config={DEFAULT_CONFIG} onChange={onChange} />
       </NextIntlClientProvider>,
     );
-    expect(screen.getByRole('group', { name: enMessages.hero.logoSelectorAria })).toBeTruthy();
-    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual([
-      'TS',
-      'React',
-      'Next',
-      'Node',
-      'Tailwind',
-    ]);
-    expect(screen.getByRole('button', { name: 'React' }).getAttribute('aria-pressed')).toBe('true');
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
-    expect(onSelect).toHaveBeenCalledWith('nextjs');
+
+    const radius = screen.getByLabelText(enMessages.hero.sliderRadius) as HTMLInputElement;
+    expect(radius.min).toBe('10');
+    expect(radius.max).toBe('100');
+    expect(radius.value).toBe('75');
+
+    const speed = screen.getByLabelText(enMessages.hero.sliderSpeed) as HTMLInputElement;
+    expect(speed.min).toBe('10');
+    expect(speed.max).toBe('100');
+    expect(speed.value).toBe('31');
+
+    const particles = screen.getByLabelText(enMessages.hero.sliderParticles) as HTMLInputElement;
+    expect(particles.min).toBe('1');
+    expect(particles.max).toBe('10');
+    expect(particles.value).toBe('1');
+
+    const explosion = screen.getByLabelText(enMessages.hero.sliderExplosion) as HTMLInputElement;
+    expect(explosion.min).toBe('10');
+    expect(explosion.max).toBe('100');
+    expect(explosion.value).toBe('50');
+
+    fireEvent.change(speed, { target: { value: '50' } });
+    expect(onChange).toHaveBeenCalledWith({ ...DEFAULT_CONFIG, speedPct: 50 });
   });
 
-  it('renders static SVG instead of canvas under prefers-reduced-motion and cycles on click', () => {
+  it('renders static SVG instead of canvas under prefers-reduced-motion and switches via arrow buttons', () => {
     mockMatchMedia(true);
-    const onCycle = vi.fn();
-    const { container } = renderCanvas('nodejs', onCycle);
+    const onPrev = vi.fn();
+    const onNext = vi.fn();
+    const { container } = renderCanvas('nodejs', onPrev, onNext);
     expect(container.querySelector('canvas')).toBeNull();
     expect(container.querySelectorAll('svg path').length).toBeGreaterThan(0);
-    expect(screen.getByText(enMessages.hero.canvasCycleHint)).toBeTruthy();
-    const btn = screen.getByRole('button', {
-      name: `Node.js — ${enMessages.hero.canvasLabel}. ${enMessages.hero.canvasCycleHint}`,
-    });
-    fireEvent.pointerCancel(btn);
-    fireEvent.click(btn);
-    expect(onCycle).toHaveBeenCalledTimes(1);
+    expect(screen.getByText(enMessages.hero.canvasExplodeHint)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: enMessages.hero.canvasPrevAria }));
+    fireEvent.click(screen.getByRole('button', { name: enMessages.hero.canvasNextAria }));
+    expect(onPrev).toHaveBeenCalledTimes(1);
+    expect(onNext).toHaveBeenCalledTimes(1);
   });
 
   it('applies content-visibility: auto and pauses rAF on contentvisibilityautostatechange', () => {
@@ -108,7 +137,7 @@ describe('ParticleLogoCanvas & LogoSelectorBar', () => {
     const { container } = renderCanvas();
     const outer = container.firstElementChild as HTMLElement;
     expect(outer.style.contentVisibility).toBe('auto');
-    expect(outer.style.containIntrinsicSize).toBe('auto 400px');
+    expect(outer.style.containIntrinsicSize).toBe('auto 340px');
     expect(rafMock).toHaveBeenCalledTimes(1);
 
     const emitSkip = (skipped: boolean) =>

@@ -1,9 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { getVisibleProjects } from '@/entities/project';
-import { PROFILE } from '@/shared/config';
-import { routing } from '@/shared/i18n';
+import { PROFILE, routing } from '@/shared/config';
 
-/** Generates localized sitemap entries for home pages and visible project detail pages. */
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = PROFILE.siteUrl.replace(/\/$/, '');
   const projects = getVisibleProjects();

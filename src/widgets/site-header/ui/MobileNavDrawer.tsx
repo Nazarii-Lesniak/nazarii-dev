@@ -2,15 +2,16 @@
 
 import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { type RefObject, useRef } from 'react';
-import { PROFILE } from '@/shared/config';
+import { type MouseEvent, type RefObject, useRef } from 'react';
 import { Link } from '@/shared/i18n';
 import { cn } from '@/shared/lib/cn';
-import { Button, buttonVariants } from '@/shared/ui';
+import { scrollToSection } from '@/shared/lib/smoothScroll';
+import { Button } from '@/shared/ui';
 import { useModalDialog } from '../model/useModalDialog';
 
 export interface MobileNavItem {
   href: '/#projects' | '/#stack' | '/#contact';
+  sectionId: 'projects' | 'stack' | 'contact';
   label: string;
 }
 
@@ -20,6 +21,7 @@ export interface MobileNavDrawerProps {
   onClose: () => void;
   triggerRef: RefObject<HTMLButtonElement | null>;
   items: ReadonlyArray<MobileNavItem>;
+  activeSection?: string | null;
 }
 
 const DIALOG_CLASS =
@@ -28,8 +30,14 @@ const DIALOG_CLASS =
 const DRAWER_LINK_CLASS =
   'border border-transparent px-3 py-2.5 font-mono text-xs font-medium tracking-wider text-ink uppercase transition-colors hover:border-hairline hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
 
-/** Sharp 0px-radius modal navigation drawer backed by native `<dialog>`. */
-export function MobileNavDrawer({ id, open, onClose, triggerRef, items }: MobileNavDrawerProps) {
+export function MobileNavDrawer({
+  id,
+  open,
+  onClose,
+  triggerRef,
+  items,
+  activeSection,
+}: MobileNavDrawerProps) {
   const t = useTranslations('nav');
   const dialogRef = useRef<HTMLDialogElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
@@ -44,6 +52,13 @@ export function MobileNavDrawer({ id, open, onClose, triggerRef, items }: Mobile
     returnFocusRef: triggerRef,
   });
 
+  const handleLinkClick = (event: MouseEvent<HTMLAnchorElement>, sectionId: string) => {
+    onClose();
+    if (scrollToSection(sectionId)) {
+      event.preventDefault();
+    }
+  };
+
   return (
     <dialog ref={dialogRef} id={id} aria-label={t('mobileNavAria')} className={DIALOG_CLASS}>
       <div
@@ -51,10 +66,7 @@ export function MobileNavDrawer({ id, open, onClose, triggerRef, items }: Mobile
         className="flex h-full w-full max-w-xs flex-col rounded-none border-l border-hairline bg-surface p-6"
       >
         <div className="flex items-center justify-between border-b border-hairline pb-4">
-          <span className="font-mono text-xs font-semibold tracking-wider text-ink uppercase">
-            {'NL // '}
-            {PROFILE.name}
-          </span>
+          <span className="font-mono text-xs font-semibold tracking-wider text-ink">NL.dev</span>
           <Button
             ref={closeBtnRef}
             variant="outline"
@@ -68,23 +80,23 @@ export function MobileNavDrawer({ id, open, onClose, triggerRef, items }: Mobile
         </div>
 
         <nav aria-label={t('mobileNavAria')} className="mt-6 flex flex-1 flex-col gap-1">
-          {items.map((item) => (
-            <Link key={item.href} href={item.href} onClick={onClose} className={DRAWER_LINK_CLASS}>
-              {item.label}
-            </Link>
-          ))}
-          <a
-            href={PROFILE.cvPath}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={onClose}
-            className={cn(
-              buttonVariants({ variant: 'outline', size: 'md' }),
-              'mt-4 justify-center',
-            )}
-          >
-            {t('cv')}
-          </a>
+          {items.map((item) => {
+            const isActive = activeSection === item.sectionId;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={isActive ? 'location' : undefined}
+                onClick={(event) => handleLinkClick(event, item.sectionId)}
+                className={cn(
+                  DRAWER_LINK_CLASS,
+                  isActive && 'border-l-2 border-l-accent bg-accent-tint text-accent',
+                )}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
         </nav>
       </div>
     </dialog>

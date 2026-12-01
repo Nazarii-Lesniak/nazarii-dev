@@ -9,7 +9,6 @@
     "projects": "Проєкти",
     "stack": "Стек",
     "contact": "Контакти",
-    "cv": "CV",
     "skipToContent": "Перейти до основного вмісту",
     "menuOpen": "Відкрити меню навігації",
     "menuClose": "Закрити меню навігації",
@@ -24,20 +23,21 @@
     "buildsItems": ["FULL-STACK", "ВЕБІНТЕРФЕЙСИ", "СИСТЕМИ НАЖИВО", "API ТА ДАНІ"],
     "intro": "Проєктую та розробляю full-stack вебзастосунки з фокусом на чисту архітектуру, чуйні інтерфейси та передбачувані потоки даних. Тут зібрані вибрані інженерні проєкти: від взаємодії в реальному часі до медіасервісів та інструментів розробки.",
     "viewProjects": "Всі проєкти",
-    "downloadCv": "Завантажити CV",
-    "githubAria": "Профіль GitHub",
-    "linkedinAria": "Профіль LinkedIn",
-    "telegramAria": "Зв'язатися в Telegram",
-    "emailAria": "Написати на електронну пошту",
-    "pauseMotion": "Зупинити рух",
-    "resumeMotion": "Відновити рух",
+    "socialsLabel": "Соцмережі",
+    "previewCv": "Переглянути CV",
+    "downloadCvAria": "Завантажити CV (PDF)",
     "canvasLabel": "Інтерактивне полотно логотипів технологій",
-    "canvasCycleHint": "Клік для зміни логотипа",
-    "logoSelectorAria": "Обрати логотип технології"
+    "canvasExplodeHint": "Клік для вибуху частинок",
+    "canvasPrevAria": "Попередній логотип технології",
+    "canvasNextAria": "Наступний логотип технології",
+    "sliderRadius": "Радіус курсора",
+    "sliderSpeed": "Швидкість",
+    "sliderParticles": "Частинки",
+    "sliderExplosion": "Вибух"
   },
   "projects": {
     "sectionTitle": "Проєкти",
-    "sectionSubtitle": "Вибрані інженерні проєкти та архітектурні рішення",
+    "sectionSubtitle": "Вибрані проєкти та архітектурні рішення",
     "detailsCta": "Детальніше",
     "liveDemoCta": "Живе демо",
     "githubCta": "Вихідний код",
@@ -50,7 +50,6 @@
     "stackTitle": "Технології",
     "previousProject": "Попередній проєкт",
     "nextProject": "Наступний проєкт",
-    "featuredBadge": "Вибраний",
     "viewAllAria": "Переглянути всі проєкти"
   },
   "stack": {
@@ -69,15 +68,15 @@
     "copyEmail": "Копіювати",
     "emailCopied": "Скопійовано",
     "copyFailed": "Не скопійовано",
-    "sendEmail": "Написати",
     "telegramLabel": "Telegram",
     "linkedinLabel": "LinkedIn",
     "githubLabel": "GitHub",
-    "cvLabel": "Резюме (PDF)"
+    "cvLabel": "Резюме (PDF)",
+    "cvPreviewAria": "Переглянути резюме PDF",
+    "cvDownloadAria": "Завантажити резюме PDF"
   },
   "footer": {
     "location": "Україна",
-    "kyivTimeLabel": "Київ",
     "backToTop": "На початок",
     "copyright": "© {year} Назарій Лесняк"
   },

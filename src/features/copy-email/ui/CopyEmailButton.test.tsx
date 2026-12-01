@@ -30,7 +30,7 @@ describe('CopyEmailButton', () => {
     });
   });
 
-  it('copies PROFILE.email, announces Copied outside the button, and resets after timeout', async () => {
+  it('copies PROFILE.email, turns green for 2 seconds without visible toast text, and resets', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
@@ -39,27 +39,35 @@ describe('CopyEmailButton', () => {
 
     renderCopyButton();
 
-    const button = screen.getByRole('button', { name: enMessages.contact.copyEmail });
+    const button = screen.getByRole('button', {
+      name: `${enMessages.contact.copyEmail}: ${PROFILE.email}`,
+    });
     const status = screen.getByRole('status');
-    expect(status.getAttribute('aria-live')).toBe('polite');
-    expect(button.contains(status)).toBe(false);
-    expect(status.textContent).toBe('');
+    expect(status.className).toContain('sr-only');
+    expect(button.getAttribute('data-copy-status')).toBe('idle');
 
     await act(async () => {
       fireEvent.click(button);
     });
 
     expect(writeText).toHaveBeenCalledWith(PROFILE.email);
+    expect(button.getAttribute('data-copy-status')).toBe('copied');
+    expect(button.className).toContain('bg-emerald-600');
     expect(status.textContent).toBe(enMessages.contact.emailCopied);
-    expect(button.hasAttribute('disabled')).toBe(false);
 
     act(() => {
-      vi.advanceTimersByTime(2200);
+      vi.advanceTimersByTime(1999);
     });
+    expect(button.getAttribute('data-copy-status')).toBe('copied');
+
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+    expect(button.getAttribute('data-copy-status')).toBe('idle');
     expect(status.textContent).toBe('');
   });
 
-  it('shows failure feedback when clipboard write rejects and clears after timeout', async () => {
+  it('sets failed status when clipboard write rejects and clears after 2s', async () => {
     const writeText = vi.fn().mockRejectedValue(new Error('Denied'));
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
@@ -68,19 +76,20 @@ describe('CopyEmailButton', () => {
 
     renderCopyButton();
 
-    const button = screen.getByRole('button', { name: enMessages.contact.copyEmail });
-    const status = screen.getByRole('status');
+    const button = screen.getByRole('button', {
+      name: `${enMessages.contact.copyEmail}: ${PROFILE.email}`,
+    });
 
     await act(async () => {
       fireEvent.click(button);
     });
 
-    expect(status.textContent).toBe(enMessages.contact.copyFailed);
+    expect(button.getAttribute('data-copy-status')).toBe('failed');
 
     act(() => {
-      vi.advanceTimersByTime(2200);
+      vi.advanceTimersByTime(2000);
     });
-    expect(status.textContent).toBe('');
+    expect(button.getAttribute('data-copy-status')).toBe('idle');
   });
 
   it('ignores stale async copy resolutions and resets only after the latest click timer', async () => {
@@ -100,24 +109,25 @@ describe('CopyEmailButton', () => {
     });
 
     renderCopyButton();
-    const button = screen.getByRole('button', { name: enMessages.contact.copyEmail });
-    const status = screen.getByRole('status');
+    const button = screen.getByRole('button', {
+      name: `${enMessages.contact.copyEmail}: ${PROFILE.email}`,
+    });
 
     fireEvent.click(button);
     await act(async () => {
       fireEvent.click(button);
     });
-    expect(status.textContent).toBe(enMessages.contact.emailCopied);
+    expect(button.getAttribute('data-copy-status')).toBe('copied');
 
     await act(async () => {
       rejectFirst(new Error('Stale failure'));
     });
-    expect(status.textContent).toBe(enMessages.contact.emailCopied);
+    expect(button.getAttribute('data-copy-status')).toBe('copied');
 
     act(() => {
       vi.advanceTimersByTime(1500);
     });
-    expect(status.textContent).toBe(enMessages.contact.emailCopied);
+    expect(button.getAttribute('data-copy-status')).toBe('copied');
 
     await act(async () => {
       fireEvent.click(button);
@@ -125,11 +135,11 @@ describe('CopyEmailButton', () => {
     act(() => {
       vi.advanceTimersByTime(1000);
     });
-    expect(status.textContent).toBe(enMessages.contact.emailCopied);
+    expect(button.getAttribute('data-copy-status')).toBe('copied');
 
     act(() => {
-      vi.advanceTimersByTime(1200);
+      vi.advanceTimersByTime(1000);
     });
-    expect(status.textContent).toBe('');
+    expect(button.getAttribute('data-copy-status')).toBe('idle');
   });
 });

@@ -1,50 +1,35 @@
-# Nazarii Lesniak — Software Engineer Portfolio
+# Nazarii Lesniak — Software Engineer
 
-Bilingual (`uk` / `en`) software engineering portfolio built with Next.js App Router, React 19, TypeScript, Tailwind CSS v4, and Feature-Sliced Design (FSD).
+**Lviv, Ukraine | Remote** · [Portfolio](https://nazarii-lesniak.vercel.app) · [GitHub](https://github.com/Nazarii-Lesniak) · [LinkedIn](https://www.linkedin.com/in/nazarii-lesniak/) · [Telegram](https://t.me/nazarii_lesniak) · [nazarii.lesniak@gmail.com](mailto:nazarii.lesniak@gmail.com)
 
-## Stack & Commands
+Software Engineer focused on building responsive, accessible, production-structured web applications with **TypeScript, React, Next.js, Node.js, and PostgreSQL**. Experienced across full-stack real-time systems, web security (JWT, HTTP-only cookies), performance optimization (Lighthouse up to 100), and maintainable Feature-Sliced Design (FSD) architecture. Prior leadership background managing teams of 10–30 people in fast-paced operations brings strong ownership, reliability under pressure, and structured execution.
 
-- **Framework & Styling:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4 (`--radius: 0px`), `next-intl` v4, `lucide-react`
-- **Validation & Tooling:** Zod, Vitest + React Testing Library, Biome, Steiger (FSD), pnpm
+---
 
-```bash
-pnpm dev           # Start local development server
-pnpm test          # Run Vitest test suite
-pnpm lint          # Run Biome lint & checks
-pnpm format:check  # Verify Biome formatting
-pnpm typecheck     # Run TypeScript type checking
-pnpm lint:fsd      # Validate Feature-Sliced Design boundaries with Steiger
-pnpm build         # Create production static + app build
-```
+## Selected Engineering Work
 
-## Content & Maintenance Guide
+| Project                          | Stack                                                                                                             | Key Engineering Focus                                                                                                                                                                                                          | Links                                                                                                                                                  |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Chatter**                      | Next.js 16, React 19, TypeScript, Tailwind CSS v4, Zustand, Express 5, WebSockets (`ws`), PostgreSQL, JWT, Vitest | Real-time bidirectional messaging & live presence; FSD frontend enforced by Steiger; layered service/repository backend; same-origin `/api/*` rewrite proxy for HTTP-only cookies + 60s WS auth tickets and backoff reconnects | [Live Demo](https://chatter-app-io.vercel.app) · [Code](https://github.com/Nazarii-Lesniak/chatter)                                                    |
+| **Nice Gadgets — Phone Catalog** | React, TypeScript, SCSS, Context API, React Router                                                                | E-commerce SPA across 6 routes with 35+ reusable components; URL-synced filtering/sorting/pagination (`useCatalogParams`), debounced search, custom touch/slider hooks, `React.lazy` + `Suspense` splitting, Error Boundaries  | [Live Demo](https://nazarii-lesniak.github.io/advanced-react-phone-catalog/) · [Code](https://github.com/Nazarii-Lesniak/advanced-react-phone-catalog) |
+| **Nothing Phone Landing Page**   | HTML5, SCSS, BEM, JavaScript                                                                                      | Pixel-accurate Figma implementation with semantic landmarks, 6-variant responsive WebP media pipeline (`@2x` Retina), and pure CSS/SCSS reveal transitions                                                                     | [Live Demo](https://nazarii-lesniak.github.io/nothing-phone-landing-page/) · [Code](https://github.com/Nazarii-Lesniak/nothing-phone-landing-page)     |
+| **MyBike Landing Page**          | HTML5, SCSS, BEM, JavaScript                                                                                      | Mobile-first showcase achieving 95+ Lighthouse via `<picture>` + WebP + `@2x` Retina assets, `IntersectionObserver` reveals, and zero-reload accessible form validation                                                        | [Live Demo](https://nazarii-lesniak.github.io/my-bike-landing-page/) · [Code](https://github.com/Nazarii-Lesniak/my-bike-landing-page)                 |
+| **2048 Game**                    | JavaScript (ES6+), OOP, SCSS, HTML5, BEM                                                                          | Classic 2048 puzzle powered by a decoupled OOP `Game` engine class separated from DOM rendering, SCSS `@for` coordinate-grid styling, and `localStorage` score persistence                                                     | [Live Demo](https://nazarii-lesniak.github.io/game-2048) · [Code](https://github.com/Nazarii-Lesniak/game-2048)                                        |
 
-### 1. Add, Edit, Reorder, or Hide a Project
+---
 
-Project entries live in `src/content/projects/*.json` and are validated at build/test time by the Zod schema in `src/entities/project/model/schema.ts`:
+## Technical Stack
 
-- **`visible`** (`boolean`): Set to `false` to hide a project everywhere (Home showcase, `/[locale]/projects/[slug]` static params + runtime route, and `sitemap.xml`).
-- **`order`** (`number`, positive integer, unique): Controls ascending display order and Prev/Next project pager order.
-- **`featured`** (`boolean`): Spans two columns on desktop (`md:col-span-2`) and renders the localized Featured badge on the card and detail page.
-- **`coldStartNote`** (`boolean`, optional): Displays the free-tier cold-start note banner on the project detail page.
-- **`locales.uk` / `locales.en`**: Both locales are required (`title`, `tagline`, `description`, `highlights[]`, `challenges[]`).
+- **Frontend:** TypeScript, JavaScript (ES6+), React, Next.js (App Router, SSR/SSG), HTML5, CSS3, SCSS, Tailwind CSS, shadcn/ui, Redux Toolkit, Zustand, React Hook Form, Zod
+- **Backend & Data:** Node.js, Express.js, REST APIs, WebSockets, PostgreSQL, SQL, Drizzle ORM
+- **Security & Architecture:** JWT, HTTP-only Cookies, bcrypt, Feature-Sliced Design (FSD), Web Accessibility (a11y), Web Performance (CWV / Lighthouse)
+- **Testing & Tooling:** Vitest, React Testing Library, Git & GitHub, GitHub Actions (CI), Biome, ESLint, Prettier, Vite, Vercel, Render
 
-### 2. Replace Project Covers and CV PDF
+---
 
-- **Project covers / galleries:** Place assets under `public/projects/<slug>/` (e.g. `public/projects/chatter/cover.svg` or `.webp`/`.png`) and reference them in the project JSON via `/projects/<slug>/cover.svg` (and optional `gallery: [...]` paths).
-- **CV PDF:** Replace `public/cv/nazarii-lesniak-cv.pdf` directly (or update `PROFILE.cvPath` in `src/shared/config/profile.ts`).
+## About This Portfolio
 
-### 3. Update Contact Handles & Hero Intro Copy
+Built as an engineering work sample as well as a showcase: statically generated bilingual (`uk` / `en`) Next.js 16 App Router site with `next-intl` + `next/root-params`, custom HTML5 Canvas 2D spring-physics particle logo engine with live controls, zero-FOUC 3-state theming, strict FSD boundaries verified by Steiger, and automated Vitest + Biome CI checks.
 
-- **Profile & links:** Edit `PROFILE` in `src/shared/config/profile.ts` (`email`, `githubHandle`, `githubUrl`, `linkedinUrl`, `telegramUrl`, `siteUrl`). Set `NEXT_PUBLIC_SITE_URL` in deployment environment variables for production canonical/sitemap URLs.
-- **UI & Hero copy:** Edit `messages/uk.json` and `messages/en.json` (e.g. `hero.intro`, `hero.buildsItems`, `meta`). Keep leaf keys identical across both files (`messages.test.ts` enforces exact parity).
-
-### 4. Add a 6th Logo to the Hero Particle Canvas
-
-1. Open `src/entities/tech-stack/model/canvasLogos.ts`.
-2. Add the new ID to `CanvasLogoId` and append a `CanvasLogoSpec` entry (`id`, `label`, `shortLabel`, `viewBox`, `paths`) to `CANVAS_LOGOS`.
-3. Update the expected ID list assertion in `src/entities/tech-stack/model/canvasLogos.test.ts` (the Hero canvas and selector bar read `CANVAS_LOGOS` dynamically).
-
-### 5. Change the Default Locale
-
-Edit `defaultLocale` in `src/shared/i18n/routing.ts` (currently `'uk'`; supported locales are `'uk'` and `'en'`), and update `src/shared/i18n/messages.test.ts` if you change routing expectations.
+- **Resume (PDF):** [CV_Nazarii_Lesniak_Software_Engineer_Lviv.pdf](./public/cv/CV_Nazarii_Lesniak_Software_Engineer_Lviv.pdf)
+- **Maintainer & Agent Documentation:** [docs/DEVELOPMENT.md](./docs/DEVELOPMENT.md)

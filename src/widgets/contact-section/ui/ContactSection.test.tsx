@@ -10,7 +10,7 @@ describe('ContactSection', () => {
     cleanup();
   });
 
-  it('renders direct email, copy action, mailto, social/CV links, and zero forms or prefixes', () => {
+  it('renders centered 3+2 contact tiles with copyable email, CV preview + download icon, and no sendEmail link', () => {
     const { container } = render(
       <NextIntlClientProvider locale="en" messages={enMessages}>
         <ContactSection />
@@ -21,15 +21,17 @@ describe('ContactSection', () => {
     expect(section).toBeTruthy();
     expect(container.querySelector('form')).toBeNull();
     expect(screen.queryByText(/^\d{2}\s*\//)).toBeNull();
+    expect(container.querySelector(`a[href^="mailto:"]`)).toBeNull();
 
     expect(
       screen.getByRole('heading', { level: 2, name: enMessages.contact.sectionTitle }),
     ).toBeTruthy();
-    expect(screen.getByText(PROFILE.email)).toBeTruthy();
-    expect(screen.getByRole('button', { name: enMessages.contact.copyEmail })).toBeTruthy();
-
-    const mailLink = screen.getByRole('link', { name: enMessages.contact.sendEmail });
-    expect(mailLink.getAttribute('href')).toBe(`mailto:${PROFILE.email}`);
+    expect(screen.getByText('nazarii.lesniak@gmail.com')).toBeTruthy();
+    expect(
+      screen.getByRole('button', {
+        name: `${enMessages.contact.copyEmail}: ${PROFILE.email}`,
+      }),
+    ).toBeTruthy();
 
     const telegramLink = screen.getByRole('link', { name: /Telegram/i });
     expect(telegramLink.getAttribute('href')).toBe(PROFILE.telegramUrl);
@@ -42,7 +44,12 @@ describe('ContactSection', () => {
     const githubLink = screen.getByRole('link', { name: /GitHub/i });
     expect(githubLink.getAttribute('href')).toBe(PROFILE.githubUrl);
 
-    const cvLink = screen.getByRole('link', { name: /Resume \(PDF\)/i });
-    expect(cvLink.getAttribute('href')).toBe(PROFILE.cvPath);
+    const cvPreview = screen.getByRole('link', { name: enMessages.contact.cvPreviewAria });
+    expect(cvPreview.getAttribute('href')).toBe(PROFILE.cvPath);
+    expect(cvPreview.getAttribute('target')).toBe('_blank');
+
+    const cvDownload = screen.getByRole('link', { name: enMessages.contact.cvDownloadAria });
+    expect(cvDownload.getAttribute('href')).toBe(PROFILE.cvPath);
+    expect(cvDownload.getAttribute('download')).toBe(PROFILE.cvFileName);
   });
 });

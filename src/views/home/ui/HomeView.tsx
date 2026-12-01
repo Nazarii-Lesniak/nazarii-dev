@@ -10,7 +10,6 @@ export interface HomeViewProps {
   projects: readonly Project[];
 }
 
-/** Primary portfolio landing view composing Hero, Projects Showcase, Tech Stack, and Contact. */
 export function HomeView({ locale, projects }: HomeViewProps) {
   return (
     <>

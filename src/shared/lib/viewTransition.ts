@@ -1,4 +1,3 @@
-/** Runs a DOM or navigation update inside `document.startViewTransition` when supported and motion is allowed. */
 export function runWithViewTransition(
   update: () => void,
   options?: { onFinish?: () => void },

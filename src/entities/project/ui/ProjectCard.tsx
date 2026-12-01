@@ -1,8 +1,10 @@
+'use client';
+
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { type AppLocale, Link } from '@/shared/i18n';
-import { cn } from '@/shared/lib/cn';
+import { useCardTilt } from '@/shared/lib/useCardTilt';
 import { Badge, buttonVariants } from '@/shared/ui';
 import type { Project } from '../model/schema';
 
@@ -11,37 +13,37 @@ export interface ProjectCardProps {
   locale: AppLocale;
 }
 
-/** Sharp 0px-radius project card displaying localized metadata, preview cover, and action links. */
 export function ProjectCard({ project, locale }: ProjectCardProps) {
   const t = useTranslations('projects');
   const content = project.locales[locale];
+  const { ref, handlePointerMove, resetTilt } = useCardTilt<HTMLElement>(2.5, 1000);
 
   return (
     <article
-      className={cn(
-        'group flex flex-col rounded-none border border-hairline bg-surface transition-colors hover:border-hairline-strong',
-        project.featured && 'md:col-span-2',
-      )}
+      ref={ref}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={resetTilt}
+      onPointerCancel={resetTilt}
+      className="group relative flex flex-col overflow-hidden rounded-none border border-hairline bg-surface transition-[transform,border-color,background-color] duration-150 ease-out will-change-transform hover:border-accent hover:bg-surface-hover motion-reduce:transform-none motion-reduce:transition-none"
     >
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-10 -translate-x-[135%] skew-x-[-24deg] bg-gradient-to-r from-transparent via-ink/10 to-transparent transition-transform duration-500 ease-out group-hover:translate-x-[135%] motion-reduce:hidden dark:via-white/15"
+      />
       <div className="overflow-hidden border-b border-hairline bg-canvas">
         <Image
           src={project.coverImage}
           alt={content.title}
           width={1200}
           height={675}
-          sizes={
-            project.featured
-              ? '(min-width: 1152px) 1104px, 100vw'
-              : '(min-width: 768px) 50vw, 100vw'
-          }
-          className="aspect-video w-full object-cover transition-transform duration-300 group-hover:scale-[1.02] motion-reduce:transform-none motion-reduce:transition-none"
+          sizes="(min-width: 768px) 50vw, 100vw"
+          className="aspect-video w-full object-cover"
         />
       </div>
 
-      <div className="flex flex-1 flex-col gap-4 p-5 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="relative flex flex-1 flex-col gap-4 p-5 sm:p-6">
+        <div className="flex items-center justify-between gap-2">
           <span className="font-mono text-xs tabular-nums text-muted">{project.year}</span>
-          {project.featured ? <Badge variant="accent">{t('featuredBadge')}</Badge> : null}
         </div>
 
         <div className="flex flex-col gap-2">
@@ -62,7 +64,7 @@ export function ProjectCard({ project, locale }: ProjectCardProps) {
         <div className="mt-auto flex flex-wrap items-center gap-2.5 border-t border-hairline pt-4">
           <Link
             href={`/projects/${project.slug}`}
-            className={buttonVariants({ variant: 'primary', size: 'sm' })}
+            className={buttonVariants({ variant: 'primary', size: 'sm', trace: true })}
           >
             <span>{t('detailsCta')}</span>
             <span className="sr-only"> — {content.title}</span>
@@ -74,7 +76,7 @@ export function ProjectCard({ project, locale }: ProjectCardProps) {
               href={project.links.demo}
               target="_blank"
               rel="noopener noreferrer"
-              className={buttonVariants({ variant: 'outline', size: 'sm' })}
+              className={buttonVariants({ variant: 'outline', size: 'sm', trace: true })}
             >
               <span>{t('liveDemoCta')}</span>
               <span className="sr-only"> — {content.title}</span>
@@ -86,7 +88,7 @@ export function ProjectCard({ project, locale }: ProjectCardProps) {
             href={project.links.github}
             target="_blank"
             rel="noopener noreferrer"
-            className={buttonVariants({ variant: 'outline', size: 'sm' })}
+            className={buttonVariants({ variant: 'outline', size: 'sm', trace: true })}
           >
             <span>{t('githubCta')}</span>
             <span className="sr-only"> — {content.title}</span>

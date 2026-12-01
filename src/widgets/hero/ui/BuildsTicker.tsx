@@ -1,63 +1,78 @@
 'use client';
 
-import { AnimatePresence, motion } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { usePrefersReducedMotion } from '@/shared/lib/usePrefersReducedMotion';
 
-const TICKER_INTERVAL_MS = 2600;
+const TYPE_CHAR_MS = 65;
+const DELETE_CHAR_MS = 35;
+const HOLD_FULL_MS = 1600;
+const PAUSE_EMPTY_MS = 220;
 
 export interface BuildsTickerProps {
   isPaused: boolean;
 }
 
-/**
- * Monospace rotating capability ticker with compositor-only transitions (`opacity` + `translateY`),
- * stable reserved dimensions, and freeze support for Pause and `prefers-reduced-motion`.
- */
 export function BuildsTicker({ isPaused }: BuildsTickerProps) {
   const t = useTranslations('hero');
   const prefersReducedMotion = usePrefersReducedMotion();
   const [index, setIndex] = useState(0);
+  const [charCount, setCharCount] = useState(0);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const rawItems = t.raw('buildsItems');
   const items = Array.isArray(rawItems)
     ? rawItems.filter((item): item is string => typeof item === 'string' && item.trim().length > 0)
     : [];
 
+  const currentWord = items.length === 0 ? '' : items[index % items.length];
+
   useEffect(() => {
-    if (isPaused || prefersReducedMotion || items.length <= 1) {
+    if (isPaused || prefersReducedMotion || items.length === 0) {
       return;
     }
 
-    const timer = window.setInterval(() => {
+    if (!isDeleting && charCount < currentWord.length) {
+      const id = window.setTimeout(() => setCharCount((c) => c + 1), TYPE_CHAR_MS);
+      return () => window.clearTimeout(id);
+    }
+
+    if (!isDeleting && charCount >= currentWord.length) {
+      if (items.length <= 1) return;
+      const id = window.setTimeout(() => setIsDeleting(true), HOLD_FULL_MS);
+      return () => window.clearTimeout(id);
+    }
+
+    if (isDeleting && charCount > 0) {
+      const id = window.setTimeout(() => setCharCount((c) => c - 1), DELETE_CHAR_MS);
+      return () => window.clearTimeout(id);
+    }
+
+    const id = window.setTimeout(() => {
+      setIsDeleting(false);
       setIndex((prev) => (prev + 1) % items.length);
-    }, TICKER_INTERVAL_MS);
+    }, PAUSE_EMPTY_MS);
+    return () => window.clearTimeout(id);
+  }, [charCount, currentWord.length, isDeleting, isPaused, items.length, prefersReducedMotion]);
 
-    return () => {
-      window.clearInterval(timer);
-    };
-  }, [isPaused, items.length, prefersReducedMotion]);
-
-  const activeItem =
-    items.length === 0 ? '' : items[prefersReducedMotion ? 0 : index % items.length];
+  const staticItem = items[0] ?? '';
+  const typedText = currentWord.slice(0, charCount);
 
   return (
     <div className="inline-flex min-h-8 items-center gap-2.5 border border-hairline bg-surface/85 px-3 py-1 font-mono text-xs font-medium tracking-wider uppercase sm:text-sm">
       <span className="shrink-0 text-muted">{t('buildsPrefix')}</span>
       <span className="relative inline-flex min-h-5 min-w-[16ch] items-center overflow-hidden">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.span
-            key={activeItem}
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={prefersReducedMotion ? undefined : { opacity: 0, y: -8 }}
-            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="inline-block text-accent"
-          >
-            {activeItem}
-          </motion.span>
-        </AnimatePresence>
+        {prefersReducedMotion ? (
+          <span className="inline-block text-accent">{staticItem}</span>
+        ) : (
+          <span className="inline-flex items-center text-accent">
+            <span>{typedText}</span>
+            <span
+              aria-hidden="true"
+              className="ml-0.5 inline-block h-4 w-[2px] animate-pulse bg-accent"
+            />
+          </span>
+        )}
       </span>
     </div>
   );
