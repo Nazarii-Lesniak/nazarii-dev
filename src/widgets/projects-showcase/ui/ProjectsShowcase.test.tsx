@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, createEvent, fireEvent, render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -7,15 +7,12 @@ import enMessages from '../../../../messages/en.json';
 import ukMessages from '../../../../messages/uk.json';
 import { ProjectsShowcase } from './ProjectsShowcase';
 
-const pushMock = vi.fn();
-
 vi.mock('@/shared/i18n', () => ({
   Link: ({ href, children, ...props }: { href: string; children: ReactNode }) => (
     <a href={href} {...props}>
       {children}
     </a>
   ),
-  useRouter: () => ({ push: pushMock }),
 }));
 
 const SAMPLE_PROJECTS: Project[] = [
@@ -79,7 +76,6 @@ const SAMPLE_PROJECTS: Project[] = [
 describe('ProjectsShowcase & ProjectCard', () => {
   afterEach(() => {
     cleanup();
-    pushMock.mockReset();
     vi.restoreAllMocks();
   });
 
@@ -136,7 +132,7 @@ describe('ProjectsShowcase & ProjectCard', () => {
     expect(screen.getByText('Короткий опис CLI')).toBeTruthy();
   });
 
-  it('opens project detail when clicking upper card zone but ignores clicks below divider or active text selection', () => {
+  it('wraps upper card area in a native Link, prevents navigation on active text selection, and keeps divider bar outside the link', () => {
     render(
       <NextIntlClientProvider locale="en" messages={enMessages}>
         <ProjectsShowcase projects={SAMPLE_PROJECTS} locale="en" />
@@ -144,26 +140,26 @@ describe('ProjectsShowcase & ProjectCard', () => {
     );
 
     const cardTitle = screen.getByText('Chatter');
-    const upperZone = cardTitle.closest('div.cursor-pointer');
-    expect(upperZone).toBeTruthy();
-    fireEvent.click(cardTitle);
-    expect(pushMock).toHaveBeenCalledWith('/projects/chatter');
+    const upperLink = cardTitle.closest('a');
+    expect(upperLink).toBeTruthy();
+    expect(upperLink?.getAttribute('href')).toBe('/projects/chatter');
+    expect(upperLink?.className).toContain('cursor-pointer');
 
-    pushMock.mockReset();
+    const normalEvent = createEvent.click(cardTitle);
+    fireEvent(cardTitle, normalEvent);
+    expect(normalEvent.defaultPrevented).toBe(false);
+
     vi.spyOn(window, 'getSelection').mockReturnValue({
       toString: () => 'Chatter',
     } as Selection);
-    fireEvent.click(cardTitle);
-    expect(pushMock).not.toHaveBeenCalled();
+    const selectionEvent = createEvent.click(cardTitle);
+    fireEvent(cardTitle, selectionEvent);
+    expect(selectionEvent.defaultPrevented).toBe(true);
 
-    vi.restoreAllMocks();
     const caseStudyLink = screen.getAllByRole('link', { name: /Case study/i })[0];
     const lowerBar = caseStudyLink?.parentElement;
     expect(lowerBar?.className).toContain('cursor-default');
     expect(lowerBar?.className).toContain('border-t');
-    if (lowerBar) {
-      fireEvent.click(lowerBar);
-    }
-    expect(pushMock).not.toHaveBeenCalled();
+    expect(upperLink?.contains(lowerBar ?? null)).toBe(false);
   });
 });

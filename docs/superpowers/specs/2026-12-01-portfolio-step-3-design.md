@@ -22,7 +22,7 @@ Step 3 adds an adaptive Light/Dark icon kit across browsers and installable devi
 - Extended `applyThemeToDocument` and `buildThemeInitScript` in `src/features/theme-switcher/model/theme.ts` with `syncThemeFavicons` so switching `System` / `Light` / `Dark` updates browser tab favicons immediately without removing Next-managed `<link>` tags.
 
 ### 2.2 Zero-Warning Theme Init Script (`src/app/[locale]/layout.tsx`)
-- Replaced raw `<script dangerouslySetInnerHTML=...>` in `<head>` with `<Script id="theme-init" strategy="beforeInteractive">` from `next/script`, preventing the React 19 client-component `<script>` warning while preserving zero-FOUC theme/favicon initialization before paint.
+- Replaced raw `<script dangerouslySetInnerHTML=...>` in `<head>` with `<Script id="theme-init" strategy="beforeInteractive">` from `next/script`, eliminating the React 19 client-component `<script>` warning while running theme/favicon initialization before hydration.
 
 ### 2.3 Animated Mobile Menu & Icon (`widgets/site-header`, `src/app/globals.css`)
 - Added `AnimatedMenuIcon` (`≡ ↔ X` 3-bar CSS morph).

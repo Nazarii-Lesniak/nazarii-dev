@@ -86,7 +86,7 @@ export function applyThemeToDocument(pref: ThemePreference, systemIsDark: boolea
   syncThemeFavicons(isDark);
 }
 
-/** Must run synchronously before paint to prevent dark/light FOUC and keep favicons synced. */
+/** Must run synchronously before hydration to prevent dark/light FOUC and keep favicons synced. */
 export function buildThemeInitScript(): string {
   return `(function(){try{var k='${THEME_STORAGE_KEY}',v=null;try{v=localStorage.getItem(k)}catch(e){}var p=v==='light'||v==='dark'?v:'system',s=!!(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches),d=p==='dark'||(p==='system'&&s);document.documentElement.classList.toggle('dark',d);var m=document.querySelector('meta[name="color-scheme"]');if(m)m.setAttribute('content',p==='system'?'light dark':p);var h=document.head;if(h){var f=d?'dark':'light',st=h.querySelectorAll('link[rel="icon"]:not([data-theme-favicon])');for(var i=0;i<st.length;i++)st[i].setAttribute('media','not all');var items=[['svg','image/svg+xml','','/icons/favicon-'+f+'.svg'],['png','image/png','32x32','/icons/favicon-'+f+'-32x32.png']];for(var j=0;j<items.length;j++){var it=items[j],el=h.querySelector('link[data-theme-favicon="'+it[0]+'"]');if(!el){el=document.createElement('link');el.setAttribute('rel','icon');el.setAttribute('type',it[1]);el.setAttribute('data-theme-favicon',it[0]);if(it[2])el.setAttribute('sizes',it[2]);h.appendChild(el)}el.setAttribute('href',it[3])}}}catch(e){}})();`;
 }

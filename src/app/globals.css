@@ -519,7 +519,8 @@ textarea,
   .mobile-nav-dialog,
   .mobile-nav-dialog::backdrop,
   .mobile-nav-sheet,
-  .mobile-nav-item {
+  .mobile-nav-item,
+  .mobile-nav-dialog[open]:where(:not([data-closing])) .mobile-nav-item {
     transition-duration: 100ms;
     transition-delay: 0ms;
   }

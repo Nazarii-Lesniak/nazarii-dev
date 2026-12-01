@@ -4,7 +4,7 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import type { MouseEvent } from 'react';
-import { type AppLocale, Link, useRouter } from '@/shared/i18n';
+import { type AppLocale, Link } from '@/shared/i18n';
 import { useCardTilt } from '@/shared/lib/useCardTilt';
 import { Badge, buttonVariants } from '@/shared/ui';
 import type { Project } from '../model/schema';
@@ -16,21 +16,15 @@ export interface ProjectCardProps {
 
 export function ProjectCard({ project, locale }: ProjectCardProps) {
   const t = useTranslations('projects');
-  const router = useRouter();
   const content = project.locales[locale];
   const { ref, handlePointerMove, resetTilt } = useCardTilt<HTMLElement>(2.5, 1000);
   const detailHref = `/projects/${project.slug}`;
 
-  const handleCardOpen = (event: MouseEvent<HTMLDivElement>) => {
+  const handleCardClick = (event: MouseEvent<HTMLAnchorElement>) => {
     const selectedText = window.getSelection()?.toString().trim();
-    if (selectedText) return;
-
-    if (event.metaKey || event.ctrlKey || event.shiftKey) {
-      window.open(`/${locale}${detailHref}`, '_blank', 'noopener,noreferrer');
-      return;
+    if (selectedText) {
+      event.preventDefault();
     }
-
-    router.push(detailHref);
   };
 
   return (
@@ -45,9 +39,12 @@ export function ProjectCard({ project, locale }: ProjectCardProps) {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-10 -translate-x-[135%] skew-x-[-24deg] bg-gradient-to-r from-transparent via-ink/10 to-transparent transition-transform duration-500 ease-out group-hover:translate-x-[135%] motion-reduce:hidden dark:via-white/15"
       />
-      {/* biome-ignore lint/a11y/useKeyWithClickEvents: Primary keyboard navigation is handled by the explicit Case Study Link below */}
-      {/* biome-ignore lint/a11y/noStaticElementInteractions: Pointer shortcut covering the upper card area without nesting interactive links */}
-      <div onClick={handleCardOpen} className="flex flex-1 cursor-pointer flex-col">
+      <Link
+        href={detailHref}
+        draggable={false}
+        onClick={handleCardClick}
+        className="flex flex-1 cursor-pointer flex-col focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+      >
         <div className="overflow-hidden border-b border-hairline bg-canvas">
           <Image
             src={project.coverImage}
@@ -79,7 +76,7 @@ export function ProjectCard({ project, locale }: ProjectCardProps) {
             ))}
           </ul>
         </div>
-      </div>
+      </Link>
 
       <div className="mt-auto flex cursor-default flex-wrap items-center gap-2.5 border-t border-hairline px-5 pt-4 pb-5 sm:px-6 sm:pb-6">
         <Link
