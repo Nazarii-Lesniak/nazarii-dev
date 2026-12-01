@@ -18,7 +18,7 @@ pnpm typecheck     # Run TypeScript type checking (tsc --noEmit)
 pnpm build         # Generate production SSG/App Router build
 ```
 
-CI (`.github/workflows/ci.yml`) runs `biome check`, `typecheck`, `lint:fsd`, `test`, and `build` on every push and pull request. Pull requests follow `.github/pull_request_template.md`.
+CI (`.github/workflows/ci.yml`) runs `biome check`, `typecheck`, `lint:fsd`, `test`, and `build` on every push and pull request. Pull requests follow `.github/pull_request_template.md`, and automated AI reviews are configured via `.coderabbit.yaml` — wait for both CI (`verify`) and CodeRabbit to finish and triage review comments before squash-merging into `main`.
 
 ---
 
