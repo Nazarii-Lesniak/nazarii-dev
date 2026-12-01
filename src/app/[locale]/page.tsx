@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { hasLocale } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 import { getVisibleProjects } from '@/entities/project';
+import { getOpenGraphLocales, PROFILE } from '@/shared/config';
 import { routing } from '@/shared/i18n';
 import { HomeView } from '@/views/home';
 
@@ -19,10 +20,29 @@ export async function generateMetadata({
   }
 
   const t = await getTranslations({ locale, namespace: 'meta' });
+  const title = t('homeTitle');
+  const description = t('siteDescription');
+
   return {
-    title: t('homeTitle'),
-    description: t('siteDescription'),
-    alternates: { canonical: `/${locale}`, languages: { uk: '/uk', en: '/en' } },
+    title,
+    description,
+    alternates: {
+      canonical: `/${locale}`,
+      languages: { en: '/en', uk: '/uk', 'x-default': '/en' },
+    },
+    openGraph: {
+      type: 'website',
+      siteName: PROFILE.name,
+      ...getOpenGraphLocales(locale),
+      title,
+      description,
+      url: `/${locale}`,
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+    },
   };
 }
 

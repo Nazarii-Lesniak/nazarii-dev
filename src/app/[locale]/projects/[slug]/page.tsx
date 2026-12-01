@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { hasLocale } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 import { getAdjacentProjects, getProjectBySlug, getVisibleProjects } from '@/entities/project';
+import { getOpenGraphLocales, PROFILE } from '@/shared/config';
 import { routing } from '@/shared/i18n';
 import { ProjectDetailView } from '@/views/project-detail';
 
@@ -46,7 +47,16 @@ export async function generateMetadata({
       title,
       description: content.tagline,
       type: 'article',
+      url: `/${locale}${path}`,
+      siteName: PROFILE.name,
+      ...getOpenGraphLocales(locale),
       images: [{ url: project.coverImage, width: 1200, height: 675, alt: content.title }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description: content.tagline,
+      images: [project.coverImage],
     },
   };
 }

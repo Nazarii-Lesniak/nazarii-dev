@@ -1,3 +1,5 @@
+import { Analytics } from '@vercel/analytics/next';
+import { SpeedInsights } from '@vercel/speed-insights/next';
 import type { Metadata, Viewport } from 'next';
 import { Inter, JetBrains_Mono } from 'next/font/google';
 import { notFound } from 'next/navigation';
@@ -6,7 +8,7 @@ import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { buildThemeInitScript } from '@/features/theme-switcher';
-import { PROFILE } from '@/shared/config';
+import { getOpenGraphLocales, PROFILE } from '@/shared/config';
 import { routing } from '@/shared/i18n';
 import { cn } from '@/shared/lib/cn';
 import { AmbientGlow } from '@/shared/ui';
@@ -51,10 +53,29 @@ export async function generateMetadata({
   }
 
   const t = await getTranslations({ locale, namespace: 'meta' });
+  const title = t('siteTitle');
+  const description = t('siteDescription');
+
   return {
     metadataBase: new URL(PROFILE.siteUrl),
-    title: t('siteTitle'),
-    description: t('siteDescription'),
+    title,
+    description,
+    openGraph: {
+      type: 'website',
+      siteName: PROFILE.name,
+      ...getOpenGraphLocales(locale),
+      title,
+      description,
+      url: `/${locale}`,
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+    },
+    verification: {
+      google: 'efypKrH_Q080AjvM_7_a3yfgSaBvd9-q3JDN9mLoxco',
+    },
     icons: {
       icon: [
         {
@@ -128,6 +149,8 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
           </main>
           <SiteFooter year={currentYear} />
         </NextIntlClientProvider>
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );

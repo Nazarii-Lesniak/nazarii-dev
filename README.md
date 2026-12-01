@@ -1,6 +1,6 @@
 # Nazarii Lesniak — Software Engineer
 
-**Lviv, Ukraine | Remote** · [Portfolio](https://nazarii-lesniak.vercel.app) · [GitHub](https://github.com/Nazarii-Lesniak) · [LinkedIn](https://www.linkedin.com/in/nazarii-lesniak/) · [Telegram](https://t.me/nazarii_lesniak) · [nazarii.lesniak@gmail.com](mailto:nazarii.lesniak@gmail.com)
+**Lviv, Ukraine | Remote** · [Portfolio](https://nazarii-lesniak-dev.vercel.app) · [GitHub](https://github.com/Nazarii-Lesniak) · [LinkedIn](https://www.linkedin.com/in/nazarii-lesniak/) · [Telegram](https://t.me/nazarii_lesniak) · [nazarii.lesniak@gmail.com](mailto:nazarii.lesniak@gmail.com)
 
 Software Engineer focused on building responsive, accessible, production-structured web applications with **TypeScript, React, Next.js, Node.js, and PostgreSQL**. Experienced across full-stack real-time systems, web security (JWT, HTTP-only cookies), performance optimization (Lighthouse up to 100), and maintainable Feature-Sliced Design (FSD) architecture. Prior leadership background managing teams of 10–30 people in fast-paced operations brings strong ownership, reliability under pressure, and structured execution.
 
@@ -29,7 +29,7 @@ Software Engineer focused on building responsive, accessible, production-structu
 
 ## About This Portfolio
 
-Built as an engineering work sample as well as a showcase: statically generated bilingual (`uk` / `en`) Next.js 16 App Router site with `next-intl` + `next/root-params`, custom HTML5 Canvas 2D spring-physics particle logo engine with live controls, zero-FOUC 3-state theming, strict FSD boundaries verified by Steiger, and automated Vitest + Biome CI checks.
+Built as an engineering work sample as well as a showcase: statically generated bilingual (`en` / `uk`) Next.js 16 App Router site with `next-intl` + `next/root-params`, custom HTML5 Canvas 2D spring-physics particle logo engine with live controls, zero-FOUC 3-state theming, strict FSD boundaries verified by Steiger, and automated Vitest + Biome CI checks.
 
 - **Resume (PDF):** [CV_Nazarii_Lesniak_Software_Engineer_Lviv.pdf](./public/cv/CV_Nazarii_Lesniak_Software_Engineer_Lviv.pdf)
 - **Maintainer & Agent Documentation:** [docs/DEVELOPMENT.md](./docs/DEVELOPMENT.md)
