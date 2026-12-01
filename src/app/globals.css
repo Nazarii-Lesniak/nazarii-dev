@@ -104,6 +104,20 @@ body {
   background-image: var(--architectural-grid);
   background-size: 48px 48px;
   color: var(--palette-ink);
+  cursor: default;
+}
+
+input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="button"]):not(
+  [type="submit"]
+),
+textarea,
+[contenteditable="true"] {
+  cursor: text;
+}
+
+::selection {
+  background-color: var(--palette-accent);
+  color: var(--palette-on-accent);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -349,5 +363,165 @@ body {
 
   .animate-click-burst {
     animation: click-me-burst 620ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+}
+
+.badge-float {
+  position: relative;
+  transition:
+    border-color 200ms ease-out,
+    color 200ms ease-out,
+    background-color 200ms ease-out,
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.badge-float:hover {
+  border-color: var(--palette-accent);
+  background-color: var(--palette-surface-hover);
+  color: var(--palette-ink);
+  box-shadow:
+    0 4px 10px -2px rgba(29, 78, 216, 0.22),
+    0 8px 20px -4px rgba(29, 78, 216, 0.14);
+}
+
+.dark .badge-float:hover {
+  box-shadow:
+    0 4px 12px -2px rgba(79, 124, 255, 0.36),
+    0 10px 22px -4px rgba(79, 124, 255, 0.2);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .badge-float {
+    transition:
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 200ms ease-out,
+      color 200ms ease-out,
+      background-color 200ms ease-out,
+      box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .badge-float:hover {
+    transform: translateY(-3px);
+  }
+}
+
+.mobile-nav-dialog {
+  opacity: 0;
+  transition-property: opacity, display, overlay;
+  transition-duration: 280ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-behavior: allow-discrete;
+}
+
+.mobile-nav-dialog::backdrop {
+  background-color: transparent;
+  backdrop-filter: blur(0px);
+  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-duration: 280ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-behavior: allow-discrete;
+}
+
+.mobile-nav-sheet {
+  opacity: 0;
+  transition: opacity 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mobile-nav-sheet {
+    transform: translateX(24px);
+    transition:
+      opacity 260ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+.mobile-nav-item {
+  opacity: 0;
+  transition:
+    opacity 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 150ms ease-out,
+    background-color 150ms ease-out,
+    color 150ms ease-out;
+  transition-delay: calc((var(--item-count, 3) - 1 - var(--item-index, 0)) * 40ms), 0ms, 0ms, 0ms;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mobile-nav-item {
+    transform: translateY(8px);
+    transition:
+      opacity 200ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 150ms ease-out,
+      background-color 150ms ease-out,
+      color 150ms ease-out;
+    transition-delay:
+      calc((var(--item-count, 3) - 1 - var(--item-index, 0)) * 40ms),
+      calc((var(--item-count, 3) - 1 - var(--item-index, 0)) * 40ms), 0ms, 0ms, 0ms;
+  }
+}
+
+.mobile-nav-dialog[open]:where(:not([data-closing])) {
+  opacity: 1;
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  &::backdrop {
+    background-color: color-mix(in srgb, var(--palette-canvas) 75%, transparent);
+    backdrop-filter: blur(4px);
+
+    @starting-style {
+      background-color: transparent;
+      backdrop-filter: blur(0px);
+    }
+  }
+
+  & .mobile-nav-sheet {
+    opacity: 1;
+
+    @starting-style {
+      opacity: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transform: translateX(0);
+
+      @starting-style {
+        transform: translateX(24px);
+      }
+    }
+  }
+
+  & .mobile-nav-item {
+    opacity: 1;
+    transition-delay: calc(60ms + var(--item-index, 0) * 55ms), 0ms, 0ms, 0ms;
+
+    @starting-style {
+      opacity: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transform: translateY(0);
+      transition-delay:
+        calc(60ms + var(--item-index, 0) * 55ms), calc(60ms + var(--item-index, 0) * 55ms), 0ms,
+        0ms, 0ms;
+
+      @starting-style {
+        transform: translateY(10px);
+      }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-nav-dialog,
+  .mobile-nav-dialog::backdrop,
+  .mobile-nav-sheet,
+  .mobile-nav-item,
+  .mobile-nav-dialog[open]:where(:not([data-closing])) .mobile-nav-item {
+    transition-duration: 100ms;
+    transition-delay: 0ms;
   }
 }

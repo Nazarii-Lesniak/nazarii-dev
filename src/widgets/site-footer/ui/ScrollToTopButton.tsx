@@ -4,6 +4,7 @@ import { ArrowUp } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { cn } from '@/shared/lib/cn';
+import { scrollToTop } from '@/shared/lib/smoothScroll';
 import { Button } from '@/shared/ui';
 
 export function ScrollToTopButton() {
@@ -31,11 +32,7 @@ export function ScrollToTopButton() {
   }, []);
 
   const handleClick = () => {
-    const prefersReducedMotion =
-      typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+    scrollToTop();
   };
 
   return (

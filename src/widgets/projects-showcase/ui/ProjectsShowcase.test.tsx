@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, createEvent, fireEvent, render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -76,6 +76,7 @@ const SAMPLE_PROJECTS: Project[] = [
 describe('ProjectsShowcase & ProjectCard', () => {
   afterEach(() => {
     cleanup();
+    vi.restoreAllMocks();
   });
 
   it('renders section heading without numeric prefix, uniform cards, and conditional links', () => {
@@ -129,5 +130,40 @@ describe('ProjectsShowcase & ProjectCard', () => {
     ).toBeTruthy();
     expect(screen.getByText('CLI Інструмент')).toBeTruthy();
     expect(screen.getByText('Короткий опис CLI')).toBeTruthy();
+  });
+
+  it('wraps upper card area in a native Link, prevents navigation on active text selection, and keeps divider bar outside the link', () => {
+    render(
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <ProjectsShowcase projects={SAMPLE_PROJECTS} locale="en" />
+      </NextIntlClientProvider>,
+    );
+
+    const cardTitle = screen.getByText('Chatter');
+    const upperLink = cardTitle.closest('a');
+    expect(upperLink).toBeTruthy();
+    expect(upperLink?.getAttribute('href')).toBe('/projects/chatter');
+    expect(upperLink?.className).toContain('cursor-pointer');
+
+    const normalEvent = createEvent.click(cardTitle, { detail: 1 });
+    fireEvent(cardTitle, normalEvent);
+    expect(normalEvent.defaultPrevented).toBe(false);
+
+    vi.spyOn(window, 'getSelection').mockReturnValue({
+      toString: () => 'Chatter',
+    } as Selection);
+    const selectionPointerEvent = createEvent.click(cardTitle, { detail: 1 });
+    fireEvent(cardTitle, selectionPointerEvent);
+    expect(selectionPointerEvent.defaultPrevented).toBe(true);
+
+    const selectionKeyboardEvent = createEvent.click(cardTitle, { detail: 0 });
+    fireEvent(cardTitle, selectionKeyboardEvent);
+    expect(selectionKeyboardEvent.defaultPrevented).toBe(false);
+
+    const caseStudyLink = screen.getAllByRole('link', { name: /Case study/i })[0];
+    const lowerBar = caseStudyLink?.parentElement;
+    expect(lowerBar?.className).toContain('cursor-default');
+    expect(lowerBar?.className).toContain('border-t');
+    expect(upperLink?.contains(lowerBar ?? null)).toBe(false);
   });
 });

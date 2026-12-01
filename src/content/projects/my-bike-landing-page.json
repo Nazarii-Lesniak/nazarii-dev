@@ -11,9 +11,9 @@
   "coverImage": "/projects/my-bike-landing-page/cover.png",
   "locales": {
     "uk": {
-      "title": "MyBike — Вітрина міських велосипедів",
+      "title": "MyBike — Вітрина велосипедів",
       "tagline": "Адаптивна продуктова вітрина з <picture> + WebP, IntersectionObserver-анімаціями та валідацією форми без перезавантаження",
-      "description": "Адаптивний лендінг-вітрина міських велосипедів на HTML5, модульному SCSS (BEM) і чистому JavaScript. Проєкт оптимізує подачу зображень через елемент <picture>, WebP-джерела та @2x Retina-дескриптори, поєднуючи це з появою секцій на основі IntersectionObserver і доступною клієнтською валідацією форми.",
+      "description": "Адаптивний лендінг-вітрина велосипедів на HTML5, модульному SCSS (BEM) і чистому JavaScript. Проєкт оптимізує подачу зображень через елемент <picture>, WebP-джерела та @2x Retina-дескриптори, поєднуючи це з появою секцій на основі IntersectionObserver і доступною клієнтською валідацією форми.",
       "highlights": [
         "Адаптивна вітрина продукту з оптимізацією зображень через <picture>, WebP-джерела та @2x дескриптори щільності для Retina-екранів.",
         "Анімації появи блоків під керуванням IntersectionObserver замість дорогих scroll-обробників.",
@@ -32,7 +32,7 @@
       ]
     },
     "en": {
-      "title": "MyBike Landing Page",
+      "title": "MyBike — Bike Showcase",
       "tagline": "Responsive product showcase with <picture> WebP optimization, IntersectionObserver reveals, and zero-reload form validation",
       "description": "Responsive product showcase built with HTML5, modular BEM SCSS, and vanilla JavaScript. Optimizes responsive imagery using <picture>, WebP sources, and @2x Retina density descriptors, paired with IntersectionObserver-orchestrated reveal animations and zero-reload accessible form validation.",
       "highlights": [

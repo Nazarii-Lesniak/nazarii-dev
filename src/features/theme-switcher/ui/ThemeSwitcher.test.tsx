@@ -92,6 +92,9 @@ describe('ThemeSwitcher', () => {
     expect(document.querySelector('meta[name="color-scheme"]')?.getAttribute('content')).toBe(
       'dark',
     );
+    expect(
+      document.head.querySelector('link[data-theme-favicon="svg"]')?.getAttribute('href'),
+    ).toBe('/icons/favicon-dark.svg');
 
     media.emitSystemDarkChange(true);
     expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark');
@@ -103,9 +106,15 @@ describe('ThemeSwitcher', () => {
     fireEvent.click(systemBtn);
     expect(localStorage.getItem(THEME_STORAGE_KEY)).toBeNull();
     expect(document.documentElement.classList.contains('dark')).toBe(false);
+    expect(
+      document.head.querySelector('link[data-theme-favicon="svg"]')?.getAttribute('href'),
+    ).toBe('/icons/favicon-light.svg');
 
     media.emitSystemDarkChange(true);
     expect(document.documentElement.classList.contains('dark')).toBe(true);
+    expect(
+      document.head.querySelector('link[data-theme-favicon="svg"]')?.getAttribute('href'),
+    ).toBe('/icons/favicon-dark.svg');
   });
 
   it('syncs theme across tabs on window storage events', async () => {

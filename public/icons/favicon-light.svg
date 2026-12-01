@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <title>NL.dev</title>
+  <rect x="16" y="16" width="480" height="480" rx="96" fill="#f8fafc" stroke="#cbd5e1" stroke-width="20" />
+
+  <g fill="#0b0f19">
+    <path d="M110 326V102h34l60 156V102h32v224h-34l-60-156v156h-32Z" />
+    <path d="M268 102h34v192h74v32H268V102Z" />
+  </g>
+
+  <path
+    d="M306 364c-9-16-32-12-36 11-3 18 14 27 31 11l16-82-15 80c-2 11 9 13 21 1 12-10 32-16 30-28-2-10-21-5-25 16-3 19 15 24 33 10 6-6 11-18 14-26l4 33c2 7 18-10 32-34"
+    stroke="#0b0f19"
+    stroke-width="15"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>

@@ -84,7 +84,7 @@ describe('BuildsTicker & HeroSection', () => {
     expect(screen.getByText(firstWord)).toBeTruthy();
   });
 
-  it('renders full-viewport HeroSection with View projects, Socials link to #contact, Preview CV + download icon, arrow logo switching, and 4 sliders', () => {
+  it('renders full-viewport HeroSection with View projects, Contacts link to #contact, Preview CV + download icon, arrow logo switching, and 4 sliders', () => {
     const { container } = render(
       <NextIntlClientProvider locale="en" messages={enMessages}>
         <HeroSection />
@@ -106,8 +106,8 @@ describe('BuildsTicker & HeroSection', () => {
     const projectsLink = screen.getByRole('link', { name: enMessages.hero.viewProjects });
     expect(projectsLink.getAttribute('href')).toBe('/#projects');
 
-    const socialsLink = screen.getByRole('link', { name: enMessages.hero.socialsLabel });
-    expect(socialsLink.getAttribute('href')).toBe('/#contact');
+    const contactsLink = screen.getByRole('link', { name: enMessages.hero.contactsLabel });
+    expect(contactsLink.getAttribute('href')).toBe('/#contact');
 
     const previewCv = screen.getByRole('link', { name: enMessages.hero.previewCv });
     expect(previewCv.getAttribute('href')).toBe(PROFILE.cvPath);

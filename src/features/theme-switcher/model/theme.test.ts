@@ -90,21 +90,34 @@ describe('theme model', () => {
   });
 
   describe('applyThemeToDocument', () => {
-    it.each<[ThemePreference, boolean, string, boolean]>([
-      ['system', false, 'light dark', false],
-      ['system', true, 'light dark', true],
-      ['light', false, 'light', false],
-      ['light', true, 'light', false],
-      ['dark', false, 'dark', true],
-      ['dark', true, 'dark', true],
+    it.each<[ThemePreference, boolean, string, boolean, string]>([
+      ['system', false, 'light dark', false, 'light'],
+      ['system', true, 'light dark', true, 'dark'],
+      ['light', false, 'light', false, 'light'],
+      ['light', true, 'light', false, 'light'],
+      ['dark', false, 'dark', true, 'dark'],
+      ['dark', true, 'dark', true, 'dark'],
     ])(
-      'sets color-scheme and .dark accurately for pref=%s systemIsDark=%s',
-      (pref, systemIsDark, expectedScheme, expectedDarkClass) => {
+      'sets color-scheme, .dark, and theme favicons accurately for pref=%s systemIsDark=%s',
+      (pref, systemIsDark, expectedScheme, expectedDarkClass, expectedVariant) => {
+        document.head.innerHTML =
+          '<meta name="color-scheme" content="light dark"><link rel="icon" href="/icons/favicon-light.svg" media="(prefers-color-scheme: light)">';
         applyThemeToDocument(pref, systemIsDark);
 
         const meta = document.querySelector('meta[name="color-scheme"]');
         expect(meta?.getAttribute('content')).toBe(expectedScheme);
         expect(document.documentElement.classList.contains('dark')).toBe(expectedDarkClass);
+        expect(
+          document.head
+            .querySelector('link[rel="icon"]:not([data-theme-favicon])')
+            ?.getAttribute('media'),
+        ).toBe('not all');
+        expect(
+          document.head.querySelector('link[data-theme-favicon="svg"]')?.getAttribute('href'),
+        ).toBe(`/icons/favicon-${expectedVariant}.svg`);
+        expect(
+          document.head.querySelector('link[data-theme-favicon="png"]')?.getAttribute('href'),
+        ).toBe(`/icons/favicon-${expectedVariant}-32x32.png`);
       },
     );
 
@@ -131,6 +144,12 @@ describe('theme model', () => {
       expect(document.querySelector('meta[name="color-scheme"]')?.getAttribute('content')).toBe(
         'dark',
       );
+      expect(
+        document.head.querySelector('link[data-theme-favicon="svg"]')?.getAttribute('href'),
+      ).toBe('/icons/favicon-dark.svg');
+      expect(
+        document.head.querySelector('link[data-theme-favicon="png"]')?.getAttribute('href'),
+      ).toBe('/icons/favicon-dark-32x32.png');
       expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark');
     });
 

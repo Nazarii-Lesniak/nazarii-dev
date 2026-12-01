@@ -3,6 +3,7 @@
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
+import type { MouseEvent } from 'react';
 import { type AppLocale, Link } from '@/shared/i18n';
 import { useCardTilt } from '@/shared/lib/useCardTilt';
 import { Badge, buttonVariants } from '@/shared/ui';
@@ -17,6 +18,13 @@ export function ProjectCard({ project, locale }: ProjectCardProps) {
   const t = useTranslations('projects');
   const content = project.locales[locale];
   const { ref, handlePointerMove, resetTilt } = useCardTilt<HTMLElement>(2.5, 1000);
+  const detailHref = `/projects/${project.slug}`;
+
+  const handleCardClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.detail > 0 && window.getSelection()?.toString().trim()) {
+      event.preventDefault();
+    }
+  };
 
   return (
     <article
@@ -30,71 +38,78 @@ export function ProjectCard({ project, locale }: ProjectCardProps) {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-10 -translate-x-[135%] skew-x-[-24deg] bg-gradient-to-r from-transparent via-ink/10 to-transparent transition-transform duration-500 ease-out group-hover:translate-x-[135%] motion-reduce:hidden dark:via-white/15"
       />
-      <div className="overflow-hidden border-b border-hairline bg-canvas">
-        <Image
-          src={project.coverImage}
-          alt={content.title}
-          width={1200}
-          height={675}
-          sizes="(min-width: 768px) 50vw, 100vw"
-          className="aspect-video w-full object-cover"
-        />
-      </div>
-
-      <div className="relative flex flex-1 flex-col gap-4 p-5 sm:p-6">
-        <div className="flex items-center justify-between gap-2">
-          <span className="font-mono text-xs tabular-nums text-muted">{project.year}</span>
+      <Link
+        href={detailHref}
+        draggable={false}
+        onClick={handleCardClick}
+        className="flex flex-1 cursor-pointer flex-col focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+      >
+        <div className="overflow-hidden border-b border-hairline bg-canvas">
+          <Image
+            src={project.coverImage}
+            alt={content.title}
+            width={1200}
+            height={675}
+            sizes="(min-width: 768px) 50vw, 100vw"
+            className="aspect-video w-full object-cover"
+          />
         </div>
 
-        <div className="flex flex-col gap-2">
-          <h3 className="text-xl font-semibold tracking-tight text-ink sm:text-2xl">
-            {content.title}
-          </h3>
-          <p className="text-sm leading-relaxed text-muted sm:text-base">{content.tagline}</p>
+        <div className="relative flex flex-1 flex-col gap-4 px-5 pt-5 pb-4 sm:px-6 sm:pt-6">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-mono text-xs tabular-nums text-muted">{project.year}</span>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <h3 className="text-xl font-semibold tracking-tight text-ink sm:text-2xl">
+              {content.title}
+            </h3>
+            <p className="text-sm leading-relaxed text-muted sm:text-base">{content.tagline}</p>
+          </div>
+
+          <ul className="mt-auto flex flex-wrap gap-1.5">
+            {project.stack.map((tech) => (
+              <li key={tech}>
+                <Badge variant="neutral">{tech}</Badge>
+              </li>
+            ))}
+          </ul>
         </div>
+      </Link>
 
-        <ul className="flex flex-wrap gap-1.5">
-          {project.stack.map((tech) => (
-            <li key={tech}>
-              <Badge variant="neutral">{tech}</Badge>
-            </li>
-          ))}
-        </ul>
+      <div className="mt-auto flex cursor-default flex-wrap items-center gap-2.5 border-t border-hairline px-5 pt-4 pb-5 sm:px-6 sm:pb-6">
+        <Link
+          href={detailHref}
+          className={buttonVariants({ variant: 'primary', size: 'sm', trace: true })}
+        >
+          <span>{t('detailsCta')}</span>
+          <span className="sr-only"> — {content.title}</span>
+          <ArrowRight className="size-3.5" aria-hidden="true" />
+        </Link>
 
-        <div className="mt-auto flex flex-wrap items-center gap-2.5 border-t border-hairline pt-4">
-          <Link
-            href={`/projects/${project.slug}`}
-            className={buttonVariants({ variant: 'primary', size: 'sm', trace: true })}
-          >
-            <span>{t('detailsCta')}</span>
-            <span className="sr-only"> — {content.title}</span>
-            <ArrowRight className="size-3.5" aria-hidden="true" />
-          </Link>
-
-          {project.links.demo ? (
-            <a
-              href={project.links.demo}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={buttonVariants({ variant: 'outline', size: 'sm', trace: true })}
-            >
-              <span>{t('liveDemoCta')}</span>
-              <span className="sr-only"> — {content.title}</span>
-              <ArrowUpRight className="size-3.5" aria-hidden="true" />
-            </a>
-          ) : null}
-
+        {project.links.demo ? (
           <a
-            href={project.links.github}
+            href={project.links.demo}
             target="_blank"
             rel="noopener noreferrer"
             className={buttonVariants({ variant: 'outline', size: 'sm', trace: true })}
           >
-            <span>{t('githubCta')}</span>
+            <span>{t('liveDemoCta')}</span>
             <span className="sr-only"> — {content.title}</span>
             <ArrowUpRight className="size-3.5" aria-hidden="true" />
           </a>
-        </div>
+        ) : null}
+
+        <a
+          href={project.links.github}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={buttonVariants({ variant: 'outline', size: 'sm', trace: true })}
+        >
+          <span>{t('githubCta')}</span>
+          <span className="sr-only"> — {content.title}</span>
+          <ArrowUpRight className="size-3.5" aria-hidden="true" />
+        </a>
       </div>
     </article>
   );

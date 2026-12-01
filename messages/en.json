@@ -23,7 +23,7 @@
     "buildsItems": ["FULL-STACK", "WEB INTERFACES", "REAL-TIME APPS", "API & DATA"],
     "intro": "I design and build full-stack web applications with a focus on clean architecture, responsive interfaces, and predictable data flows. Here you'll find selected engineering projects covering real-time collaboration, media services, and developer tools.",
     "viewProjects": "View projects",
-    "socialsLabel": "Socials",
+    "contactsLabel": "Contacts",
     "previewCv": "Preview CV",
     "downloadCvAria": "Download CV (PDF)",
     "canvasLabel": "Interactive 5-technology logo particle canvas",

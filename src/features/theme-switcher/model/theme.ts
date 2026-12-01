@@ -32,6 +32,44 @@ export function getSystemIsDark(): boolean {
   return window.matchMedia('(prefers-color-scheme: dark)').matches;
 }
 
+export function syncThemeFavicons(isDark: boolean): void {
+  if (typeof document === 'undefined' || !document.head) return;
+  const variant = isDark ? 'dark' : 'light';
+
+  for (const link of document.head.querySelectorAll<HTMLLinkElement>(
+    'link[rel="icon"]:not([data-theme-favicon])',
+  )) {
+    link.setAttribute('media', 'not all');
+  }
+
+  const targets = [
+    { key: 'svg', type: 'image/svg+xml', href: `/icons/favicon-${variant}.svg` },
+    {
+      key: 'png',
+      type: 'image/png',
+      sizes: '32x32',
+      href: `/icons/favicon-${variant}-32x32.png`,
+    },
+  ] as const;
+
+  for (const target of targets) {
+    let link = document.head.querySelector<HTMLLinkElement>(
+      `link[data-theme-favicon="${target.key}"]`,
+    );
+    if (!link) {
+      link = document.createElement('link');
+      link.setAttribute('rel', 'icon');
+      link.setAttribute('type', target.type);
+      link.setAttribute('data-theme-favicon', target.key);
+      if ('sizes' in target) {
+        link.setAttribute('sizes', target.sizes);
+      }
+      document.head.appendChild(link);
+    }
+    link.setAttribute('href', target.href);
+  }
+}
+
 export function applyThemeToDocument(pref: ThemePreference, systemIsDark: boolean): void {
   if (typeof document === 'undefined') return;
   const isDark = pref === 'dark' || (pref === 'system' && systemIsDark);
@@ -45,11 +83,12 @@ export function applyThemeToDocument(pref: ThemePreference, systemIsDark: boolea
     document.head.appendChild(meta);
   }
   meta?.setAttribute('content', colorScheme);
+  syncThemeFavicons(isDark);
 }
 
-/** Must run synchronously immediately after `<meta name="color-scheme">` to prevent dark/light FOUC. */
+/** Must run synchronously before hydration to prevent dark/light FOUC and keep favicons synced. */
 export function buildThemeInitScript(): string {
-  return `(function(){try{var k='${THEME_STORAGE_KEY}',v=null;try{v=localStorage.getItem(k)}catch(e){}var p=v==='light'||v==='dark'?v:'system',s=!!(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches),d=p==='dark'||(p==='system'&&s);document.documentElement.classList.toggle('dark',d);var m=document.querySelector('meta[name="color-scheme"]');if(m)m.setAttribute('content',p==='system'?'light dark':p)}catch(e){}})();`;
+  return `(function(){try{var k='${THEME_STORAGE_KEY}',v=null;try{v=localStorage.getItem(k)}catch(e){}var p=v==='light'||v==='dark'?v:'system',s=!!(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches),d=p==='dark'||(p==='system'&&s);document.documentElement.classList.toggle('dark',d);var m=document.querySelector('meta[name="color-scheme"]');if(m)m.setAttribute('content',p==='system'?'light dark':p);var h=document.head;if(h){var f=d?'dark':'light',st=h.querySelectorAll('link[rel="icon"]:not([data-theme-favicon])');for(var i=0;i<st.length;i++)st[i].setAttribute('media','not all');var items=[['svg','image/svg+xml','','/icons/favicon-'+f+'.svg'],['png','image/png','32x32','/icons/favicon-'+f+'-32x32.png']];for(var j=0;j<items.length;j++){var it=items[j],el=h.querySelector('link[data-theme-favicon="'+it[0]+'"]');if(!el){el=document.createElement('link');el.setAttribute('rel','icon');el.setAttribute('type',it[1]);el.setAttribute('data-theme-favicon',it[0]);if(it[2])el.setAttribute('sizes',it[2]);h.appendChild(el)}el.setAttribute('href',it[3])}}}catch(e){}})();`;
 }
 
 export function subscribeToThemeChanges(handlers: {

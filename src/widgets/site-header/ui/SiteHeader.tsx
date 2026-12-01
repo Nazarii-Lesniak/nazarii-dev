@@ -1,16 +1,16 @@
 'use client';
 
-import { Menu } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { type MouseEvent, useEffect, useId, useRef, useState } from 'react';
 import { LocaleSwitcher } from '@/features/locale-switcher';
 import { ThemeSwitcher } from '@/features/theme-switcher';
 import { Link, usePathname } from '@/shared/i18n';
 import { cn } from '@/shared/lib/cn';
-import { scrollToSection } from '@/shared/lib/smoothScroll';
+import { scrollToSection, scrollToTop } from '@/shared/lib/smoothScroll';
 import { useActiveSection } from '@/shared/lib/useActiveSection';
 import { useSlidingIndicator } from '@/shared/lib/useSlidingIndicator';
 import { Button } from '@/shared/ui';
+import { AnimatedMenuIcon } from './AnimatedMenuIcon';
 import { MobileNavDrawer, type MobileNavItem } from './MobileNavDrawer';
 
 const NAV_ROUTES = [
@@ -52,6 +52,17 @@ export function SiteHeader() {
     }
   };
 
+  const handleLogoClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+      return;
+    }
+
+    if (pathname === '/') {
+      event.preventDefault();
+      scrollToTop();
+    }
+  };
+
   return (
     <header className="sticky top-0 z-40 border-b border-hairline bg-canvas/85 backdrop-blur-md">
       <a
@@ -64,6 +75,7 @@ export function SiteHeader() {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
         <Link
           href="/"
+          onClick={handleLogoClick}
           aria-label={t('homeAria')}
           className="logo-neon-ignite inline-flex shrink-0 items-center border border-hairline-strong bg-surface px-3 py-1.5 font-mono text-sm font-semibold tracking-wider transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
@@ -122,7 +134,7 @@ export function SiteHeader() {
             aria-label={drawerOpen ? t('menuClose') : t('menuOpen')}
             onClick={() => setDrawerOpen((prev) => !prev)}
           >
-            <Menu className="size-4" aria-hidden="true" />
+            <AnimatedMenuIcon open={drawerOpen} />
           </Button>
         </div>
       </div>
