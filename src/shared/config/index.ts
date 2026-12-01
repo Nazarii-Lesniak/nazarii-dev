@@ -1,2 +1,2 @@
 export { PROFILE } from './profile';
-export { type AppLocale, routing } from './routing';
+export { type AppLocale, getOpenGraphLocales, routing } from './routing';

@@ -8,7 +8,7 @@ import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { buildThemeInitScript } from '@/features/theme-switcher';
-import { PROFILE } from '@/shared/config';
+import { getOpenGraphLocales, PROFILE } from '@/shared/config';
 import { routing } from '@/shared/i18n';
 import { cn } from '@/shared/lib/cn';
 import { AmbientGlow } from '@/shared/ui';
@@ -55,8 +55,6 @@ export async function generateMetadata({
   const t = await getTranslations({ locale, namespace: 'meta' });
   const title = t('siteTitle');
   const description = t('siteDescription');
-  const ogLocale = locale === 'uk' ? 'uk_UA' : 'en_US';
-  const alternateLocale = locale === 'uk' ? ['en_US'] : ['uk_UA'];
 
   return {
     metadataBase: new URL(PROFILE.siteUrl),
@@ -65,8 +63,7 @@ export async function generateMetadata({
     openGraph: {
       type: 'website',
       siteName: PROFILE.name,
-      locale: ogLocale,
-      alternateLocale,
+      ...getOpenGraphLocales(locale),
       title,
       description,
       url: `/${locale}`,
