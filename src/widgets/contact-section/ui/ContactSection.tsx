@@ -52,65 +52,61 @@ export function ContactSection() {
           {t('sectionSubtitle')}
         </p>
 
-        <div className="mx-auto mt-8 flex max-w-4xl flex-col gap-3">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            {SOCIAL_CHANNELS.map(({ key, href, detail, Icon }) => (
-              <a
-                key={key}
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex h-full flex-col gap-3 rounded-none border border-hairline bg-surface p-4 transition-colors hover:border-accent hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-              >
-                <div className="flex items-center justify-between text-muted group-hover:text-accent">
-                  <Icon className="size-4" aria-hidden="true" />
-                  <ArrowUpRight className="size-4" aria-hidden="true" />
-                </div>
-                <div className="flex flex-col gap-0.5">
-                  <span className="font-mono text-xs font-medium tracking-wider text-ink uppercase">
-                    {t(key)}
-                  </span>
-                  <span className="font-mono text-xs text-muted">{detail}</span>
-                </div>
-              </a>
-            ))}
-          </div>
-
-          <div className="mx-auto grid w-full max-w-2xl grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="group relative flex h-full flex-col gap-3 rounded-none border border-hairline bg-surface p-4 transition-colors hover:border-accent hover:bg-surface-hover">
-              <div className="flex h-4 items-center justify-between text-muted group-hover:text-accent">
-                <FileText className="size-4" aria-hidden="true" />
+        <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
+          {SOCIAL_CHANNELS.map(({ key, href, detail, Icon }) => (
+            <a
+              key={key}
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group flex h-full flex-col gap-3 rounded-none border border-hairline bg-surface p-4 transition-colors hover:border-accent hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              <div className="flex items-center justify-between text-muted group-hover:text-accent">
+                <Icon className="size-4" aria-hidden="true" />
                 <ArrowUpRight className="size-4" aria-hidden="true" />
               </div>
-
-              <div className="flex items-end justify-between gap-2">
-                <div className="flex flex-col gap-0.5">
-                  <a
-                    href={PROFILE.cvPath}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={t('cvPreviewAria')}
-                    className="font-mono text-xs font-medium tracking-wider text-ink uppercase after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                  >
-                    {t('cvLabel')}
-                  </a>
-                  <span className="font-mono text-xs text-muted">PDF</span>
-                </div>
-
-                <a
-                  href={PROFILE.cvPath}
-                  download={PROFILE.cvFileName}
-                  aria-label={t('cvDownloadAria')}
-                  title={t('cvDownloadAria')}
-                  className="relative z-10 -mr-1.5 -mb-1.5 inline-flex size-7 items-center justify-center border border-transparent text-muted transition-colors hover:border-hairline-strong hover:bg-canvas hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                >
-                  <Download className="size-3.5" aria-hidden="true" />
-                </a>
+              <div className="mt-auto flex flex-col gap-0.5">
+                <span className="font-mono text-xs font-medium tracking-wider text-ink uppercase">
+                  {t(key)}
+                </span>
+                <span className="font-mono text-xs text-muted">{detail}</span>
               </div>
+            </a>
+          ))}
+
+          <div className="group relative flex h-full flex-col gap-3 rounded-none border border-hairline bg-surface p-4 transition-colors hover:border-accent hover:bg-surface-hover">
+            <div className="flex h-4 items-center justify-between text-muted group-hover:text-accent">
+              <FileText className="size-4" aria-hidden="true" />
+              <ArrowUpRight className="size-4" aria-hidden="true" />
             </div>
 
-            <CopyEmailButton />
+            <div className="mt-auto flex items-end justify-between gap-2">
+              <div className="flex flex-col gap-0.5">
+                <a
+                  href={PROFILE.cvPath}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={t('cvPreviewAria')}
+                  className="font-mono text-xs font-medium tracking-wider text-ink uppercase after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  {t('cvLabel')}
+                </a>
+                <span className="font-mono text-xs text-muted">PDF</span>
+              </div>
+
+              <a
+                href={PROFILE.cvPath}
+                download={PROFILE.cvFileName}
+                aria-label={t('cvDownloadAria')}
+                title={t('cvDownloadAria')}
+                className="relative z-10 -mr-1.5 -mb-1.5 inline-flex size-7 items-center justify-center border border-transparent text-muted transition-colors hover:border-hairline-strong hover:bg-canvas hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              >
+                <Download className="size-3.5" aria-hidden="true" />
+              </a>
+            </div>
           </div>
+
+          <CopyEmailButton />
         </div>
       </div>
     </section>

@@ -33,60 +33,62 @@ export function ProjectDetailBody({ project, locale }: ProjectDetailBodyProps) {
         <span>{t('backToProjects')}</span>
       </Link>
 
-      <div className="flex flex-col gap-5 border-b border-hairline pb-8">
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="font-mono text-xs tabular-nums text-muted">{project.year}</span>
-        </div>
-        <h1
-          tabIndex={-1}
-          className="text-3xl font-semibold tracking-tight text-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:text-4xl lg:text-5xl"
-        >
-          {content.title}
-        </h1>
-        <p className="max-w-3xl text-base leading-relaxed text-muted sm:text-lg">
-          {content.tagline}
-        </p>
-        <ul aria-label={t('stackTitle')} className="flex flex-wrap gap-1.5">
-          {project.stack.map((tech) => (
-            <li key={tech}>
-              <Badge variant="neutral">{tech}</Badge>
-            </li>
-          ))}
-        </ul>
-        <div className="flex flex-wrap items-center gap-3 pt-1">
-          {externalLinks.map(({ href, label, variant }) => (
-            <a
-              key={href}
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={buttonVariants({ variant, size: 'md', trace: true })}
-            >
-              <span>{label}</span>
-              <ArrowUpRight className="size-4" aria-hidden="true" />
-            </a>
-          ))}
-        </div>
-        {project.coldStartNote ? (
-          <div
-            role="note"
-            className="flex items-start gap-3 rounded-none border border-hairline bg-surface px-4 py-3 text-sm text-muted"
-          >
-            <Info className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />
-            <p>{t('coldStartNote')}</p>
+      <div className="grid grid-cols-1 items-start gap-8 border-b border-hairline pb-8 lg:grid-cols-[1fr_1.05fr] lg:items-center">
+        <div className="flex flex-col gap-5">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="font-mono text-xs tabular-nums text-muted">{project.year}</span>
           </div>
-        ) : null}
-      </div>
+          <h1
+            tabIndex={-1}
+            className="text-3xl font-semibold tracking-tight text-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:text-4xl lg:text-[2.5rem] lg:leading-[1.12]"
+          >
+            {content.title}
+          </h1>
+          <p className="max-w-3xl text-base leading-relaxed text-muted sm:text-lg">
+            {content.tagline}
+          </p>
+          <ul aria-label={t('stackTitle')} className="flex flex-wrap gap-1.5">
+            {project.stack.map((tech) => (
+              <li key={tech}>
+                <Badge variant="neutral">{tech}</Badge>
+              </li>
+            ))}
+          </ul>
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            {externalLinks.map(({ href, label, variant }) => (
+              <a
+                key={href}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={buttonVariants({ variant, size: 'md', trace: true })}
+              >
+                <span>{label}</span>
+                <ArrowUpRight className="size-4" aria-hidden="true" />
+              </a>
+            ))}
+          </div>
+          {project.coldStartNote ? (
+            <div
+              role="note"
+              className="flex items-start gap-3 rounded-none border border-hairline bg-surface px-4 py-3 text-sm text-muted"
+            >
+              <Info className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />
+              <p>{t('coldStartNote')}</p>
+            </div>
+          ) : null}
+        </div>
 
-      <div className={FRAME_CLASS}>
-        <Image
-          src={project.coverImage}
-          alt={content.title}
-          preload
-          fetchPriority="high"
-          sizes="(min-width: 1152px) 1104px, 100vw"
-          {...IMAGE_BASE}
-        />
+        <div className={FRAME_CLASS}>
+          <Image
+            src={project.coverImage}
+            alt={content.title}
+            preload
+            fetchPriority="high"
+            sizes="(min-width: 1024px) 52vw, 100vw"
+            {...IMAGE_BASE}
+          />
+        </div>
       </div>
 
       {project.gallery?.length ? (

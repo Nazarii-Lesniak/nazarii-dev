@@ -88,25 +88,36 @@ export function CopyEmailButton({ email = PROFILE.email }: CopyEmailButtonProps)
       >
         <div
           className={cn(
-            'flex w-full items-center justify-between transition-colors duration-300',
+            'flex h-4 w-full items-center transition-colors duration-300',
             isCopied ? 'text-current' : 'text-muted group-hover:text-accent',
           )}
         >
           <Mail className="size-4" aria-hidden="true" />
-          <ActionIcon className="size-4" aria-hidden="true" />
         </div>
 
-        <div className="flex flex-col gap-0.5">
-          <span className="font-mono text-xs font-medium tracking-wider uppercase">
-            {t('emailLabel')}
-          </span>
+        <div className="mt-auto flex w-full items-end justify-between gap-2">
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <span className="font-mono text-xs font-medium tracking-wider uppercase">
+              {t('emailLabel')}
+            </span>
+            <span
+              className={cn(
+                'font-mono text-xs break-all transition-colors duration-300',
+                isCopied ? 'text-current/90' : 'text-muted',
+              )}
+            >
+              {email}
+            </span>
+          </div>
+
           <span
+            aria-hidden="true"
             className={cn(
-              'font-mono text-xs break-all transition-colors duration-300',
-              isCopied ? 'text-current/90' : 'text-muted',
+              '-mr-1.5 -mb-1.5 inline-flex size-7 shrink-0 items-center justify-center transition-colors duration-300',
+              isCopied ? 'text-current' : 'text-muted group-hover:text-accent',
             )}
           >
-            {email}
+            <ActionIcon className="size-3.5" aria-hidden="true" />
           </span>
         </div>
       </button>

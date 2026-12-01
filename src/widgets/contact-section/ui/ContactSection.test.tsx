@@ -10,7 +10,7 @@ describe('ContactSection', () => {
     cleanup();
   });
 
-  it('renders centered 3+2 contact tiles with copyable email, CV preview + download icon, and no sendEmail link', () => {
+  it('renders left-aligned uniform grid of contact tiles with copyable email and CV preview + download icon', () => {
     const { container } = render(
       <NextIntlClientProvider locale="en" messages={enMessages}>
         <ContactSection />
@@ -22,6 +22,9 @@ describe('ContactSection', () => {
     expect(container.querySelector('form')).toBeNull();
     expect(screen.queryByText(/^\d{2}\s*\//)).toBeNull();
     expect(container.querySelector(`a[href^="mailto:"]`)).toBeNull();
+    const uniformGrid = section?.querySelector('.grid');
+    expect(uniformGrid?.className).not.toContain('mx-auto');
+    expect(uniformGrid?.children).toHaveLength(5);
 
     expect(
       screen.getByRole('heading', { level: 2, name: enMessages.contact.sectionTitle }),

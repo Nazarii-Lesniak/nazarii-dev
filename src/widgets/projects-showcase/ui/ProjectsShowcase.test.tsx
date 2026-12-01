@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -7,12 +7,15 @@ import enMessages from '../../../../messages/en.json';
 import ukMessages from '../../../../messages/uk.json';
 import { ProjectsShowcase } from './ProjectsShowcase';
 
+const pushMock = vi.fn();
+
 vi.mock('@/shared/i18n', () => ({
   Link: ({ href, children, ...props }: { href: string; children: ReactNode }) => (
     <a href={href} {...props}>
       {children}
     </a>
   ),
+  useRouter: () => ({ push: pushMock }),
 }));
 
 const SAMPLE_PROJECTS: Project[] = [
@@ -76,6 +79,8 @@ const SAMPLE_PROJECTS: Project[] = [
 describe('ProjectsShowcase & ProjectCard', () => {
   afterEach(() => {
     cleanup();
+    pushMock.mockReset();
+    vi.restoreAllMocks();
   });
 
   it('renders section heading without numeric prefix, uniform cards, and conditional links', () => {
@@ -129,5 +134,36 @@ describe('ProjectsShowcase & ProjectCard', () => {
     ).toBeTruthy();
     expect(screen.getByText('CLI Інструмент')).toBeTruthy();
     expect(screen.getByText('Короткий опис CLI')).toBeTruthy();
+  });
+
+  it('opens project detail when clicking upper card zone but ignores clicks below divider or active text selection', () => {
+    render(
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <ProjectsShowcase projects={SAMPLE_PROJECTS} locale="en" />
+      </NextIntlClientProvider>,
+    );
+
+    const cardTitle = screen.getByText('Chatter');
+    const upperZone = cardTitle.closest('div.cursor-pointer');
+    expect(upperZone).toBeTruthy();
+    fireEvent.click(cardTitle);
+    expect(pushMock).toHaveBeenCalledWith('/projects/chatter');
+
+    pushMock.mockReset();
+    vi.spyOn(window, 'getSelection').mockReturnValue({
+      toString: () => 'Chatter',
+    } as Selection);
+    fireEvent.click(cardTitle);
+    expect(pushMock).not.toHaveBeenCalled();
+
+    vi.restoreAllMocks();
+    const caseStudyLink = screen.getAllByRole('link', { name: /Case study/i })[0];
+    const lowerBar = caseStudyLink?.parentElement;
+    expect(lowerBar?.className).toContain('cursor-default');
+    expect(lowerBar?.className).toContain('border-t');
+    if (lowerBar) {
+      fireEvent.click(lowerBar);
+    }
+    expect(pushMock).not.toHaveBeenCalled();
   });
 });
