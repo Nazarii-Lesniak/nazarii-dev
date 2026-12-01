@@ -25,10 +25,11 @@ CI (`.github/workflows/ci.yml`) runs `biome check`, `typecheck`, `lint:fsd`, `te
 ## Architecture Overview
 
 - **Framework:** Next.js 16 App Router (SSG), React 19, TypeScript (strict), Tailwind CSS v4 (`--radius: 0px`, `@custom-variant dark`).
-- **Themes, Icons & Manifest:** `src/app/[locale]/layout.tsx` initializes theme and light/dark favicons before hydration via `next/script` (`strategy="beforeInteractive"`) and exposes `metadata.icons` + `viewport.themeColor`; `src/app/manifest.ts` serves `/manifest.webmanifest` backed by `public/icons/` (`favicon-light.*`, `favicon-dark.*`, `apple-touch-icon.png`, `icon-192x192.png`, `icon-512x512.png`, `icon-maskable-512x512.png`) and `public/favicon.ico`.
-- **Localization (`next-intl` v4 + `next/root-params`):** Routes under `src/app/[locale]/` (`uk` default, `en` secondary). `src/shared/i18n/request.ts` reads the active `[locale]` segment via `next/root-params` so pages remain statically prerendered without `setRequestLocale`. `src/proxy.ts` handles locale detection and routing.
+- **Themes, Icons, Analytics & Manifest:** `src/app/[locale]/layout.tsx` initializes theme and light/dark favicons before hydration via `next/script` (`strategy="beforeInteractive"`), mounts `@vercel/analytics` + `@vercel/speed-insights`, and exposes `metadata.icons`, `openGraph`/`twitter` metadata, and `viewport.themeColor`; `src/app/[locale]/opengraph-image.tsx` statically generates localized `1200x630` PNG OpenGraph cards; `src/app/manifest.ts` serves `/manifest.webmanifest` backed by `public/icons/` (`favicon-light.*`, `favicon-dark.*`, `apple-touch-icon.png`, `icon-192x192.png`, `icon-512x512.png`, `icon-maskable-512x512.png`) and `public/favicon.ico`.
+- **Security Headers:** `next.config.ts` sets `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`, and `Strict-Transport-Security` across all routes.
+- **Localization (`next-intl` v4 + `next/root-params`):** Routes under `src/app/[locale]/` (`en` default, `uk` secondary). `src/shared/i18n/request.ts` reads the active `[locale]` segment via `next/root-params` so pages remain statically prerendered without `setRequestLocale`. `src/proxy.ts` handles locale detection and routing.
 - **Feature-Sliced Design (FSD):**
-  - `src/app/` — Next.js routes, `manifest.ts`, `template.tsx` (keyed bottom-to-top reveal), `globals.css`, `robots.ts`, `sitemap.ts`
+  - `src/app/` — Next.js routes, `opengraph-image.tsx`, `manifest.ts`, `template.tsx` (keyed bottom-to-top reveal), `globals.css`, `robots.ts`, `sitemap.ts`
   - `src/views/` — Page-level compositions (`HomeView`, `ProjectDetailView`)
   - `src/widgets/` — Independent page sections (`site-header`, `hero`, `projects-showcase`, `project-detail`, `tech-stack`, `contact-section`, `site-footer`)
   - `src/features/` — User interactions (`theme-switcher`, `locale-switcher`, `copy-email`, `particle-logo-switcher`)

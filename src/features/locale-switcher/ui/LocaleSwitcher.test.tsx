@@ -7,7 +7,7 @@ import { LocaleSwitcher } from './LocaleSwitcher';
 const replaceMock = vi.hoisted(() => vi.fn());
 
 vi.mock('@/shared/i18n', () => ({
-  routing: { locales: ['uk', 'en'] as const, defaultLocale: 'uk' as const },
+  routing: { locales: ['en', 'uk'] as const, defaultLocale: 'en' as const },
   usePathname: () => '/projects/chatter',
   useRouter: () => ({ replace: replaceMock }),
 }));

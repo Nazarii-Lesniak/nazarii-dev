@@ -27,9 +27,9 @@ function loadMessages(locale: 'uk' | 'en'): JsonValue {
 }
 
 describe('i18n routing and bilingual message parity', () => {
-  it('configures uk/en routing with uk default and locale detection enabled', () => {
-    expect(routing.locales).toEqual(['uk', 'en']);
-    expect(routing.defaultLocale).toBe('uk');
+  it('configures en/uk routing with en default and locale detection enabled', () => {
+    expect(routing.locales).toEqual(['en', 'uk']);
+    expect(routing.defaultLocale).toBe('en');
     expect(routing.localeDetection).toBe(true);
     expect(hasLocale(routing.locales, 'uk')).toBe(true);
     expect(hasLocale(routing.locales, 'en')).toBe(true);
