@@ -145,16 +145,20 @@ describe('ProjectsShowcase & ProjectCard', () => {
     expect(upperLink?.getAttribute('href')).toBe('/projects/chatter');
     expect(upperLink?.className).toContain('cursor-pointer');
 
-    const normalEvent = createEvent.click(cardTitle);
+    const normalEvent = createEvent.click(cardTitle, { detail: 1 });
     fireEvent(cardTitle, normalEvent);
     expect(normalEvent.defaultPrevented).toBe(false);
 
     vi.spyOn(window, 'getSelection').mockReturnValue({
       toString: () => 'Chatter',
     } as Selection);
-    const selectionEvent = createEvent.click(cardTitle);
-    fireEvent(cardTitle, selectionEvent);
-    expect(selectionEvent.defaultPrevented).toBe(true);
+    const selectionPointerEvent = createEvent.click(cardTitle, { detail: 1 });
+    fireEvent(cardTitle, selectionPointerEvent);
+    expect(selectionPointerEvent.defaultPrevented).toBe(true);
+
+    const selectionKeyboardEvent = createEvent.click(cardTitle, { detail: 0 });
+    fireEvent(cardTitle, selectionKeyboardEvent);
+    expect(selectionKeyboardEvent.defaultPrevented).toBe(false);
 
     const caseStudyLink = screen.getAllByRole('link', { name: /Case study/i })[0];
     const lowerBar = caseStudyLink?.parentElement;

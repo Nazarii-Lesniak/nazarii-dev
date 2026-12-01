@@ -21,8 +21,7 @@ export function ProjectCard({ project, locale }: ProjectCardProps) {
   const detailHref = `/projects/${project.slug}`;
 
   const handleCardClick = (event: MouseEvent<HTMLAnchorElement>) => {
-    const selectedText = window.getSelection()?.toString().trim();
-    if (selectedText) {
+    if (event.detail > 0 && window.getSelection()?.toString().trim()) {
       event.preventDefault();
     }
   };
