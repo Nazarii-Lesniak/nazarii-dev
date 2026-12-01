@@ -76,6 +76,9 @@ export async function generateMetadata({
       title,
       description,
     },
+    verification: {
+      google: 'efypKrH_Q080AjvM_7_a3yfgSaBvd9-q3JDN9mLoxco',
+    },
     icons: {
       icon: [
         {
