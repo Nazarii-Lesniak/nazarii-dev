@@ -1,4 +1,12 @@
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  createEvent,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -178,5 +186,45 @@ describe('SiteHeader & MobileNavDrawer', () => {
 
     fireEvent.click(dialog);
     expect(dialog.hasAttribute('open')).toBe(false);
+  });
+
+  it('smooth-scrolls to top and clears hash on NL.dev logo click on home route while keeping modified clicks native', () => {
+    const scrollToSpy = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    const replaceStateSpy = vi.spyOn(window.history, 'replaceState');
+    window.history.replaceState(null, '', '/#contact');
+
+    render(
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <SiteHeader />
+      </NextIntlClientProvider>,
+    );
+
+    const homeLink = screen.getByRole('link', { name: enMessages.nav.homeAria });
+
+    const normalClick = createEvent.click(homeLink, { button: 0 });
+    fireEvent(homeLink, normalClick);
+    expect(normalClick.defaultPrevented).toBe(true);
+    expect(scrollToSpy).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
+    expect(replaceStateSpy).toHaveBeenLastCalledWith(null, '', '/');
+
+    scrollToSpy.mockClear();
+    const ctrlClick = createEvent.click(homeLink, { button: 0, ctrlKey: true });
+    fireEvent(homeLink, ctrlClick);
+    expect(ctrlClick.defaultPrevented).toBe(false);
+    expect(scrollToSpy).not.toHaveBeenCalled();
+
+    window.matchMedia = vi.fn((query: string) => ({
+      matches: query === '(prefers-reduced-motion: reduce)',
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })) as unknown as typeof window.matchMedia;
+
+    fireEvent.click(homeLink);
+    expect(scrollToSpy).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
   });
 });

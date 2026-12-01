@@ -71,7 +71,7 @@ export function HeroSection({ initialPaused = false }: HeroSectionProps) {
               onClick={(event) => handleSectionScroll(event, 'contact')}
               className={buttonVariants({ variant: 'primary', size: 'md', trace: true })}
             >
-              <span>{t('socialsLabel')}</span>
+              <span>{t('contactsLabel')}</span>
               <ArrowDown className="size-4" aria-hidden="true" />
             </Link>
 
