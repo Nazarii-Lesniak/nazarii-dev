@@ -29,6 +29,7 @@ export const STACK_CATEGORIES: readonly TechStackCategory[] = [
       { id: 'zustand', name: 'Zustand', monogram: 'ZST' },
       { id: 'react-hook-form', name: 'React Hook Form', monogram: 'RHF' },
       { id: 'zod', name: 'Zod', monogram: 'ZOD' },
+      { id: 'next-intl', name: 'next-intl', monogram: 'I18N' },
     ],
   },
   {
@@ -38,6 +39,7 @@ export const STACK_CATEGORIES: readonly TechStackCategory[] = [
       { id: 'expressjs', name: 'Express.js', monogram: 'EXP' },
       { id: 'websockets', name: 'WebSockets', monogram: 'WS' },
       { id: 'jwt', name: 'JWT', monogram: 'JWT' },
+      { id: 'better-auth', name: 'Better Auth', monogram: 'AUTH' },
       { id: 'sql', name: 'SQL', monogram: 'SQL' },
       { id: 'postgresql', name: 'PostgreSQL', monogram: 'PG' },
       { id: 'drizzle-orm', name: 'Drizzle ORM', monogram: 'DRZ' },
@@ -51,6 +53,7 @@ export const STACK_CATEGORIES: readonly TechStackCategory[] = [
       { id: 'eslint', name: 'ESLint', monogram: 'ESL' },
       { id: 'prettier', name: 'Prettier', monogram: 'PRT' },
       { id: 'vitest', name: 'Vitest', monogram: 'VT' },
+      { id: 'playwright', name: 'Playwright', monogram: 'PW' },
       { id: 'github-actions', name: 'GitHub Actions', monogram: 'GHA' },
       { id: 'vercel', name: 'Vercel', monogram: 'VCL' },
       {

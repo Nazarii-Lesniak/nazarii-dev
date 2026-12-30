@@ -15,6 +15,7 @@ vi.mock('next-intl/navigation', () => ({
 }));
 
 const EXPECTED_VISIBLE_SLUGS = [
+  'rackloop-wms',
   'chatter',
   'advanced-react-phone-catalog',
   'nothing-phone-landing-page',
@@ -23,7 +24,7 @@ const EXPECTED_VISIBLE_SLUGS = [
 ] as const;
 
 describe('sitemap and robots metadata routes', () => {
-  it('emits localized home and detail URLs for all 5 visible projects and excludes noteprompt', () => {
+  it('emits localized home and detail URLs for all 6 visible projects and excludes noteprompt', () => {
     const entries = sitemap();
     const baseUrl = PROFILE.siteUrl.replace(/\/$/, '');
     const urls = entries.map((entry) => entry.url);

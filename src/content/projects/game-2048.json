@@ -1,6 +1,6 @@
 {
   "slug": "game-2048",
-  "order": 5,
+  "order": 6,
   "visible": true,
   "year": "2025",
   "stack": ["JavaScript", "OOP", "SCSS", "HTML5", "BEM"],

@@ -36,13 +36,13 @@ describe('ProjectDetailPage route', () => {
     notFoundMock.mockClear();
   });
 
-  it('generates static params exclusively for the 5 visible projects across both locales', () => {
+  it('generates static params exclusively for the 6 visible projects across both locales', () => {
     const params = generateStaticParams();
-    expect(params).toHaveLength(10);
+    expect(params).toHaveLength(12);
 
     const serialized = JSON.stringify(params).toLowerCase();
     expect(serialized).not.toContain('noteprompt');
-    expect(params).toContainEqual({ locale: 'uk', slug: 'chatter' });
+    expect(params).toContainEqual({ locale: 'uk', slug: 'rackloop-wms' });
     expect(params).toContainEqual({ locale: 'en', slug: 'game-2048' });
   });
 
@@ -72,7 +72,7 @@ describe('ProjectDetailPage route', () => {
       params: Promise.resolve({ locale: 'en', slug: 'chatter' }),
     });
     expect(element.props.project.slug).toBe('chatter');
-    expect(element.props.prev).toBeNull();
+    expect(element.props.prev?.slug).toBe('rackloop-wms');
     expect(element.props.next?.slug).toBe('advanced-react-phone-catalog');
 
     await expect(
@@ -129,7 +129,7 @@ describe('ProjectDetailPage route', () => {
     });
 
     const isolatedPage = await import('./page');
-    expect(isolatedPage.generateStaticParams()).toHaveLength(10);
+    expect(isolatedPage.generateStaticParams()).toHaveLength(12);
     expect(JSON.stringify(isolatedPage.generateStaticParams())).not.toContain('hidden-experiment');
 
     await expect(

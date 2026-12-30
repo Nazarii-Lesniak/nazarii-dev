@@ -1,6 +1,6 @@
 {
   "slug": "advanced-react-phone-catalog",
-  "order": 2,
+  "order": 3,
   "visible": true,
   "year": "2026",
   "stack": ["React", "TypeScript", "SCSS", "Context API", "React Router"],

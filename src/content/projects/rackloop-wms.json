@@ -1,0 +1,78 @@
+{
+  "slug": "rackloop-wms",
+  "order": 1,
+  "visible": true,
+  "year": "2026",
+  "stack": [
+    "Next.js 16",
+    "React 19",
+    "TypeScript",
+    "Tailwind CSS v4",
+    "PostgreSQL",
+    "Drizzle ORM",
+    "Better Auth",
+    "next-intl",
+    "TanStack Query",
+    "Zod",
+    "Biome",
+    "Vitest",
+    "Playwright"
+  ],
+  "links": {
+    "demo": "https://rackloop.vercel.app",
+    "github": "https://github.com/Nazarii-Lesniak/wms"
+  },
+  "coverImage": "/projects/rackloop-wms/cover.png",
+  "locales": {
+    "uk": {
+      "title": "RackLoop — Система управління складом",
+      "tagline": "Двомовний вебзастосунок для щоденної роботи на стелажному складі: від приймання товару до відвантаження",
+      "description": "Вебзастосунок для обліку й щоденної роботи на невеликому стелажному складі, що однаково зручно працює на комп'ютері та телефоні українською й англійською мовами. Проєкт охоплює весь цикл: налаштування комірок зберігання й каталогу товарів, приймання поставок за штрихкодами, підказку полиць для розміщення, відбір замовлень із найкоротшим терміном придатності першим (FEFO), перевірку, пакування, відвантаження та сліпі інвентаризації. Окремий Демо-склад із готовими даними, перемикачем 9 ролей і кнопкою тестового сканування дає змогу перевірити всю роботу без окремого сканера чи команди.",
+      "highlights": [
+        "Точний облік залишків у трьох станах (у наявності, в резерві та очікується): кожен рух товару записується в журнал руху й оновлює баланс в одній транзакції PostgreSQL.",
+        "Повний складський цикл: 5-рівнева адресація комірок, 3 способи введення штрихкоду (USB-сканер, камера телефона або тестове сканування), друк етикеток у PDF та сліпі перерахунки.",
+        "11 окремих модулів зі спільним ядром і правилами меж у Biome, 54 парні SQL-міграції з можливістю відкату та тести у Vitest і Playwright.",
+        "Кілька окремих складів в одній базі даних, розмежування доступу для 9 ролей і власника складу, світла й темна теми оформлення."
+      ],
+      "challenges": [
+        {
+          "problem": "Ризик розбіжностей у залишках і ситуацій, коли двоє працівників одночасно беруть одне завдання або резервують той самий товар.",
+          "solution": "Зміни балансів і записи до журналу руху виконуються в одній транзакції PostgreSQL через WebSocket-з'єднання, завдання беруться через FOR UPDATE SKIP LOCKED, а рядки залишків блокуються в однаковому порядку, щоб не виникало взаємних блокувань."
+        },
+        {
+          "problem": "Часте оновлення черги завдань та огляду складу заважало б безкоштовній базі даних Neon переходити в сплячий режим і швидко витрачало б місячний ліміт годин роботи.",
+          "solution": "Обмежив автооновлення через TanStack Query: запити кожні 9 секунд ідуть лише на видимій вкладці й зупиняються після 90 секунд без дії користувача, а аналітика оновлюється вручну."
+        },
+        {
+          "problem": "У великому застосунку з 11 модулів логіка може легко переплутатися, а таблиці залишків можуть змінюватися в обхід журналу руху товарів.",
+          "solution": "Поділив код на 11 модулів із публічними файлами index.ts і налаштував правила Biome, які не дають сторінкам та сусіднім модулям напряму звертатися до внутрішніх файлів і схеми залишків."
+        }
+      ]
+    },
+    "en": {
+      "title": "RackLoop — Warehouse Management System",
+      "tagline": "Bilingual web application for manual-rack warehouses: from receiving to shipping",
+      "description": "Web application for managing daily operations in a small manual-rack warehouse across desktop and mobile in Ukrainian and English. Covers the full workflow: storage bin topology and SKU catalog setup, barcode-based ASN receiving, rule-guided putaway, FEFO (earliest expiry first) order picking, verification, packing, shipping, and blind cycle counts. Includes a pre-filled Demo Warehouse with 9 roles and 1-tap Simulate Scan so anyone can test every step without a physical scanner or team.",
+      "highlights": [
+        "Accurate three-state inventory tracking (on hand, reserved, expected): every stock movement appends to an immutable ledger and updates balances in a single PostgreSQL transaction.",
+        "Complete warehouse loop: 5-level bin addressing, 3-way barcode input (USB scanner, mobile camera, or Simulate Scan), PDF label printing, and blind cycle counts.",
+        "11 domain modules with Biome-enforced import boundaries, 54 paired up/down SQL migrations, and unit, integration, and end-to-end tests in Vitest and Playwright.",
+        "Multi-warehouse data isolation in a single PostgreSQL database, 9 operational roles plus warehouse owner, responsive desktop/mobile UI, and light/dark themes."
+      ],
+      "challenges": [
+        {
+          "problem": "Keeping stock balances accurate and preventing two workers from claiming the same task or reserving the same stock concurrently.",
+          "solution": "Wrapped ledger appends and balance updates in single PostgreSQL transactions over Neon WebSocket connections, claimed tasks with FOR UPDATE SKIP LOCKED, and locked stock rows in a fixed order to prevent deadlocks."
+        },
+        {
+          "problem": "Frequent polling for active tasks and live overviews would block Neon's free-tier auto-suspend and quickly drain monthly compute hours.",
+          "solution": "Gated TanStack Query polling so 9-second refreshes run only on visible tabs and pause after 90 seconds of inactivity, while keeping the analytical dashboard manual-refresh only."
+        },
+        {
+          "problem": "Preventing cross-module tangles and direct stock table writes that bypass the movement ledger across 11 warehouse modules.",
+          "solution": "Structured the codebase into 11 domain modules behind public index.ts entry points and configured Biome lint rules to block direct imports into module internals and the inventory schema."
+        }
+      ]
+    }
+  }
+}
