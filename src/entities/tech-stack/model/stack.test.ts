@@ -24,6 +24,7 @@ describe('STACK_CATEGORIES catalog', () => {
       'Zustand',
       'React Hook Form',
       'Zod',
+      'next-intl',
     ]);
 
     expect(byId.backend?.map((item) => item.name)).toEqual([
@@ -31,6 +32,7 @@ describe('STACK_CATEGORIES catalog', () => {
       'Express.js',
       'WebSockets',
       'JWT',
+      'Better Auth',
       'SQL',
       'PostgreSQL',
       'Drizzle ORM',
@@ -42,6 +44,7 @@ describe('STACK_CATEGORIES catalog', () => {
       'ESLint',
       'Prettier',
       'Vitest',
+      'Playwright',
       'GitHub Actions',
       'Vercel',
       'AI Tooling',

@@ -1,6 +1,6 @@
 {
   "slug": "nothing-phone-landing-page",
-  "order": 3,
+  "order": 4,
   "visible": true,
   "year": "2025",
   "stack": ["HTML5", "SCSS", "BEM", "JavaScript"],

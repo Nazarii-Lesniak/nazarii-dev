@@ -47,11 +47,12 @@ function makeValidProject(overrides: Partial<Project> = {}): Project {
 }
 
 describe('project entity schema and loader', () => {
-  it('loads and validates all 5 seeded project JSON files in ascending order', () => {
+  it('loads and validates all 6 seeded project JSON files in ascending order', () => {
     const projects = getAllProjects();
     const visibleProjects = getVisibleProjects();
 
     expect(projects.map((project) => project.slug)).toEqual([
+      'rackloop-wms',
       'chatter',
       'advanced-react-phone-catalog',
       'nothing-phone-landing-page',
@@ -61,9 +62,14 @@ describe('project entity schema and loader', () => {
     expect(visibleProjects).toEqual(projects);
 
     const first = projects[0];
-    expect(first?.slug).toBe('chatter');
+    expect(first?.slug).toBe('rackloop-wms');
     expect(first?.order).toBe(1);
-    expect(first?.coldStartNote).toBe(true);
+    expect(first?.coldStartNote).toBeUndefined();
+
+    const second = projects[1];
+    expect(second?.slug).toBe('chatter');
+    expect(second?.order).toBe(2);
+    expect(second?.coldStartNote).toBe(true);
 
     const serialized = JSON.stringify(projects).toLowerCase();
     expect(serialized).not.toContain('noteprompt');
@@ -164,9 +170,13 @@ describe('project entity schema and loader', () => {
   });
 
   it('returns exact prev/next neighbors for first, middle, last, hidden, and unknown slugs', () => {
-    const firstAdj = getAdjacentProjects('chatter');
+    const firstAdj = getAdjacentProjects('rackloop-wms');
     expect(firstAdj.prev).toBeNull();
-    expect(firstAdj.next?.slug).toBe('advanced-react-phone-catalog');
+    expect(firstAdj.next?.slug).toBe('chatter');
+
+    const secondAdj = getAdjacentProjects('chatter');
+    expect(secondAdj.prev?.slug).toBe('rackloop-wms');
+    expect(secondAdj.next?.slug).toBe('advanced-react-phone-catalog');
 
     const middleAdj = getAdjacentProjects('advanced-react-phone-catalog');
     expect(middleAdj.prev?.slug).toBe('chatter');
